@@ -5,8 +5,8 @@
 Clone the repository and install the exact locked runtime dependencies:
 
 ```bash
-git clone <repository-url>
-cd Grating
+git clone https://github.com/JoGed/grating-time-opt.git
+cd grating-time-opt
 uv sync --frozen
 ```
 
