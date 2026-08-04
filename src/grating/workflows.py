@@ -48,6 +48,21 @@ def _objective_description(config: RunConfig) -> str:
     return "eta_r"
 
 
+def _autocorrelation_description(config: RunConfig) -> str:
+    """Describe how T_AC participates in the configured run."""
+    uses_penalty = config.objective.mode == "eta_r_t_ac_penalty"
+    uses_constraint = config.autocorrelation.constraint
+    if uses_penalty and uses_constraint:
+        role = f"T_AC penalty and constraint <= {config.autocorrelation.bound:g}"
+    elif uses_constraint:
+        role = f"T_AC constraint <= {config.autocorrelation.bound:g}"
+    elif uses_penalty:
+        role = "T_AC penalty (no constraint)"
+    else:
+        role = "T_AC reported only (not optimized)"
+    return f"{role}, p=2, full simulation trace"
+
+
 def print_run_setup(config: RunConfig, output_dir: Path, run_kind: str) -> None:
     """Print the main physical and numerical settings before a run."""
     dt = time_step(config.grid)
@@ -64,7 +79,7 @@ def print_run_setup(config: RunConfig, output_dir: Path, run_kind: str) -> None:
         ("objective", _objective_description(config)),
         (
             "autocorrelation",
-            f"T_AC <= {config.autocorrelation.bound:g}, p=2, full simulation trace",
+            _autocorrelation_description(config),
         ),
     ]
     if run_kind == "optimization":

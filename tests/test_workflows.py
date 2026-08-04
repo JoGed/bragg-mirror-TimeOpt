@@ -13,7 +13,7 @@ from grating.config import GeometryConfig, GridConfig, OptimizerConfig, OutputCo
 from grating.reconstruction import analyze_run
 from grating.rerun import evaluate_reconstructed_design, run_rescaled_design_reference
 from grating.visualize import plot_reconstruction_comparison_from_artifacts
-from grating.workflows import run_optimization, run_reference
+from grating.workflows import _autocorrelation_description, run_optimization, run_reference
 
 
 def tiny_config(tmp_path, *, run_type: str, design_kind: str = "periodic", save_plots: bool = False) -> RunConfig:
@@ -44,6 +44,23 @@ def tiny_config(tmp_path, *, run_type: str, design_kind: str = "periodic", save_
             save_metrics_csv=True,
         ),
     )
+
+
+def test_setup_description_distinguishes_autocorrelation_roles() -> None:
+    base = RunConfig()
+    penalty = replace(
+        base,
+        objective=replace(base.objective, mode="eta_r_t_ac_penalty"),
+        autocorrelation=replace(base.autocorrelation, enabled=True, constraint=False),
+    )
+    constrained = replace(
+        base,
+        autocorrelation=replace(base.autocorrelation, enabled=True, constraint=True, bound=1.0),
+    )
+
+    assert _autocorrelation_description(penalty) == "T_AC penalty (no constraint), p=2, full simulation trace"
+    assert _autocorrelation_description(constrained) == "T_AC constraint <= 1, p=2, full simulation trace"
+    assert _autocorrelation_description(base) == "T_AC reported only (not optimized), p=2, full simulation trace"
 
 
 def test_reference_writes_canonical_schema_and_local_coordinates(tmp_path) -> None:
