@@ -89,12 +89,13 @@ uv run python scripts/metric_summary.py supplement
 This deterministically writes:
 
 - `supplement/run_metrics.csv`: every contributing scalar run result;
-- `supplement/paper_metrics.csv`: the normalized values used in the paper
-  tables;
-- `supplement/paper_metrics.md`: the same paper values as readable tables.
+- `supplement/paper_metrics.csv`: the normalized scalar results referenced in
+  the accompanying article;
+- `supplement/paper_metrics.md`: the same scalar results in a human-readable
+  form.
 
 To independently extract the metrics again and compare them with the checked
-supplement at the displayed paper precision, run:
+supplement at its displayed precision, run:
 
 ```bash
 uv run python scripts/metric_summary.py supplement --check
@@ -109,7 +110,7 @@ uv run python scripts/metric_summary.py supplement --check --root output/publica
 ```
 
 The command exits with an error and lists every differing value if a rerun does
-not reproduce the checked table. For exploratory summaries of arbitrary runs:
+not reproduce the checked scalar results. For exploratory summaries of arbitrary runs:
 
 ```bash
 uv run python scripts/metric_summary.py runs <run-or-ensemble-directory> [...]
@@ -126,24 +127,15 @@ Copy the resulting `propagation.gif` to `supplement/propagation.gif` only after
 checking the rendered field, time window, and reported metrics.
 
 
-## Archived canonical data
+## Archived data
 
-The 219 runs behind the published tables are distributed under
-`output/publication`, using the directory names listed above. Each run holds
-`run.yaml` (resolved configuration, Git commit, platform), `summary.json`
-(scalar results), and the evaluated designs with their spectra.
-
-Scalar results live under `summary.json` at `evaluations.<variant>.metrics`,
-where `<variant>` is `pre_threshold` or `thresholded`. Both are independent
-forward FDTD evaluations of the saved density in the matching subdirectory.
-The two ensembles store both variants for paired comparison, reference runs
-store only `thresholded`, and the penalty sweep is reported pre-threshold only.
-`metrics.csv` is the optimizer iteration history; its final row is the last
-density evaluated inside MMA, which is not the terminal saved design, so it is
-not the source of any published number.
+Canonical results are under `output/publication`. Terminal scalar results are
+stored in `summary.json` at `evaluations.<variant>.metrics`; the corresponding
+directories contain the evaluated designs and spectra. `metrics.csv` contains
+the MMA iteration history, not the terminal saved-design results.
 
 
-## Verify the complete repository
+## Verify scientific reliability
 
 Run the complete test suite with one command:
 

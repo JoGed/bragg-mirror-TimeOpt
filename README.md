@@ -63,7 +63,7 @@ uv sync --frozen
 ## Reproducibility
 
 Commands for reproducing and checking the results are provided in
-[`REPRODUCING.md`](REPRODUCING.md). The checked paper metrics and the scalar values from every contributing run are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
+[`REPRODUCING.md`](REPRODUCING.md). The checked scalar results and the values from every contributing run are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
 and the accompanying CSV files.
 
 ## Citation

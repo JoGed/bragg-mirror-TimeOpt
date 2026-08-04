@@ -386,7 +386,7 @@ def _markdown_table(headers: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def render_supplement_markdown(supplement_rows: list[dict[str, Any]]) -> str:
-    """Render the paper tables from the same rows written to CSV."""
+    """Render the human-readable supplement from the same rows written to CSV."""
     lookup = {
         (row["result_group"], row["case"], row["variant"], row["statistic"], row["metric"]): row["paper_display"]
         for row in supplement_rows
@@ -507,7 +507,7 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def check_supplement_rows(actual: list[dict[str, Any]], expected_path: Path) -> list[str]:
-    """Return differences at the precision displayed by the paper tables."""
+    """Return differences at the precision displayed by the scalar supplement."""
     expected = _read_csv(expected_path)
     key_fields = ("result_group", "case", "variant", "statistic", "metric")
     expected_by_key = {tuple(row[field] for field in key_fields): row for row in expected}
@@ -608,8 +608,10 @@ def main(argv: list[str] | None = None) -> None:
         if differences:
             for difference in differences:
                 CONSOLE.print(f"[red]{difference}[/red]")
-            raise SystemExit(f"Paper metric verification failed with {len(differences)} difference(s).")
-        CONSOLE.print("[green]All extracted values match the checked-in paper metrics at displayed precision.[/green]")
+            raise SystemExit(f"Scalar supplement verification failed with {len(differences)} difference(s).")
+        CONSOLE.print(
+            "[green]All extracted values match the checked-in scalar supplement at displayed precision.[/green]"
+        )
         return
     _write_csv(args.output_dir / "run_metrics.csv", RUN_COLUMNS, run_rows)
     _write_csv(args.output_dir / "paper_metrics.csv", SUPPLEMENT_COLUMNS, supplement_rows)
