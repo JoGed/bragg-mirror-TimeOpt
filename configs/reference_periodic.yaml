@@ -1,0 +1,5 @@
+run_type: reference
+design:
+  kind: periodic
+outputs:
+  output_dir: output/reference_periodic

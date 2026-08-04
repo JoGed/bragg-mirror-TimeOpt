@@ -1,0 +1,43 @@
+# Generated simulation and optimization outputs
+output/
+!tests/output/
+!tests/output/**
+outputs_old/
+paperfigs/
+paperStyle/
+myPaper/
+analytics.pdf
+analytics.png
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.nox/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local tool/session metadata
+.codex
+.agents/
+
+# Large scientific binary artifacts
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.mat
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.tmp/
+docs/_build/

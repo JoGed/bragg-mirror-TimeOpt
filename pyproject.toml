@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grating"
+version = "0.1.0"
+description = "1D time-domain grating references and adjoint topology optimization"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+authors = [{name = "Johannes Gedeon"}]
+dependencies = [
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "mmapy==0.3.1",
+  "PyYAML>=6",
+  "rich>=13",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "ruff>=0.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "unit: lightweight tests that do not run FDTD simulations or workflow orchestration",
+  "integration: workflow-level tests that exercise script/package orchestration",
+  "simulation: FDTD/physics tests, including heavier diagnostic plot artifacts",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

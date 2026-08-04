@@ -1,0 +1,17 @@
+run_type: optimization
+design:
+  kind: random
+  random_seed: 80
+objective:
+  mode: eta_r
+autocorrelation:
+  enabled: true
+  constraint: true
+  bound: 1.0
+optimizer:
+  maxeval: 160
+  move_limit: 0.2
+  density_filter_radius_cells: 2.001
+  polish_maxeval: 300
+outputs:
+  output_dir: output/statistics_autocorrelation_constrained/seed_80

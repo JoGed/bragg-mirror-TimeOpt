@@ -1,0 +1,97 @@
+result_group,case,variant,statistic,metric,value,unit,selection,paper_display
+ensemble,reflection,pre_threshold,mean,eta_r,0.8070426992512979,1,statistic evaluated independently across all seeds,0.8070
+ensemble,reflection,pre_threshold,median,eta_r,0.809624979976042,1,statistic evaluated independently across all seeds,0.8096
+ensemble,reflection,pre_threshold,best,eta_r,0.815299774986498,1,seed 72 selected by thresholded eta_r,0.8153
+ensemble,reflection,pre_threshold,worst,eta_r,0.775466760834733,1,seed 84 selected by thresholded eta_r,0.7755
+ensemble,reflection,pre_threshold,mean,T_AC,2.235546034015508,1,statistic evaluated independently across all seeds,2.2355
+ensemble,reflection,pre_threshold,median,T_AC,1.853682586427666,1,statistic evaluated independently across all seeds,1.8537
+ensemble,reflection,pre_threshold,best,T_AC,1.371178386922543,1,seed 72 selected by thresholded eta_r,1.3712
+ensemble,reflection,pre_threshold,worst,T_AC,8.628342704051022,1,seed 84 selected by thresholded eta_r,8.6283
+ensemble,reflection,pre_threshold,mean,M_nd_percent,0.11411890746929648,%,statistic evaluated independently across all seeds,0.1141
+ensemble,reflection,pre_threshold,median,M_nd_percent,0.0375436199095748,%,statistic evaluated independently across all seeds,0.0375
+ensemble,reflection,pre_threshold,best,M_nd_percent,0.28527222804672653,%,seed 72 selected by thresholded eta_r,0.2853
+ensemble,reflection,pre_threshold,worst,M_nd_percent,0.5792640412222623,%,seed 84 selected by thresholded eta_r,0.5793
+ensemble,reflection,thresholded,mean,eta_r,0.8070760911769785,1,statistic evaluated independently across all seeds,0.8071
+ensemble,reflection,thresholded,median,eta_r,0.8096581220015616,1,statistic evaluated independently across all seeds,0.8097
+ensemble,reflection,thresholded,best,eta_r,0.8153322037557709,1,seed 72 selected by thresholded eta_r,0.8153
+ensemble,reflection,thresholded,worst,eta_r,0.7754501125182405,1,seed 84 selected by thresholded eta_r,0.7755
+ensemble,reflection,thresholded,mean,T_AC,2.2339971817640207,1,statistic evaluated independently across all seeds,2.2340
+ensemble,reflection,thresholded,median,T_AC,1.853524786861474,1,statistic evaluated independently across all seeds,1.8535
+ensemble,reflection,thresholded,best,T_AC,1.371091419632145,1,seed 72 selected by thresholded eta_r,1.3711
+ensemble,reflection,thresholded,worst,T_AC,8.616245614985784,1,seed 84 selected by thresholded eta_r,8.6162
+ensemble,reflection,thresholded,mean,M_nd_percent,0.0,%,statistic evaluated independently across all seeds,0.0000
+ensemble,reflection,thresholded,median,M_nd_percent,0.0,%,statistic evaluated independently across all seeds,0.0000
+ensemble,reflection,thresholded,best,M_nd_percent,0.0,%,seed 72 selected by thresholded eta_r,0.0000
+ensemble,reflection,thresholded,worst,M_nd_percent,0.0,%,seed 84 selected by thresholded eta_r,0.0000
+threshold_change,reflection,thresholded_minus_pre_threshold,median_abs,eta_r,3.564956657525764e-05,1,paired absolute within-seed change after thresholding at 0.5,3.56e-05
+threshold_change,reflection,thresholded_minus_pre_threshold,max_abs,eta_r,3.576707828745196e-05,1,paired absolute within-seed change after thresholding at 0.5,3.58e-05
+threshold_change,reflection,thresholded_minus_pre_threshold,median_abs,T_AC,0.00020540784871603268,1,paired absolute within-seed change after thresholding at 0.5,2.05e-04
+threshold_change,reflection,thresholded_minus_pre_threshold,max_abs,T_AC,0.04163348126846067,1,paired absolute within-seed change after thresholding at 0.5,4.16e-02
+ensemble,autocorrelation_constrained,pre_threshold,mean,eta_r,0.8001198089318194,1,statistic evaluated independently across all seeds,0.8001
+ensemble,autocorrelation_constrained,pre_threshold,median,eta_r,0.8093253350959742,1,statistic evaluated independently across all seeds,0.8093
+ensemble,autocorrelation_constrained,pre_threshold,best,eta_r,0.8124692921982927,1,seed 65 selected by thresholded eta_r,0.8125
+ensemble,autocorrelation_constrained,pre_threshold,worst,eta_r,0.7376285218765041,1,seed 25 selected by thresholded eta_r,0.7376
+ensemble,autocorrelation_constrained,pre_threshold,mean,T_AC,0.9999933725094191,1,statistic evaluated independently across all seeds,1.0000
+ensemble,autocorrelation_constrained,pre_threshold,median,T_AC,0.9999940248768391,1,statistic evaluated independently across all seeds,1.0000
+ensemble,autocorrelation_constrained,pre_threshold,best,T_AC,0.9999946744290436,1,seed 65 selected by thresholded eta_r,1.0000
+ensemble,autocorrelation_constrained,pre_threshold,worst,T_AC,0.999996328655089,1,seed 25 selected by thresholded eta_r,1.0000
+ensemble,autocorrelation_constrained,pre_threshold,mean,M_nd_percent,0.41361410458457315,%,statistic evaluated independently across all seeds,0.4136
+ensemble,autocorrelation_constrained,pre_threshold,median,M_nd_percent,0.3000385004153306,%,statistic evaluated independently across all seeds,0.3000
+ensemble,autocorrelation_constrained,pre_threshold,best,M_nd_percent,0.4793296385534212,%,seed 65 selected by thresholded eta_r,0.4793
+ensemble,autocorrelation_constrained,pre_threshold,worst,M_nd_percent,0.6913893624482707,%,seed 25 selected by thresholded eta_r,0.6914
+ensemble,autocorrelation_constrained,thresholded,mean,eta_r,0.8001302176370783,1,statistic evaluated independently across all seeds,0.8001
+ensemble,autocorrelation_constrained,thresholded,median,eta_r,0.809413627352177,1,statistic evaluated independently across all seeds,0.8094
+ensemble,autocorrelation_constrained,thresholded,best,eta_r,0.8128292414807958,1,seed 65 selected by thresholded eta_r,0.8128
+ensemble,autocorrelation_constrained,thresholded,worst,eta_r,0.7378174545744525,1,seed 25 selected by thresholded eta_r,0.7378
+ensemble,autocorrelation_constrained,thresholded,mean,T_AC,1.000081979935567,1,statistic evaluated independently across all seeds,1.0001
+ensemble,autocorrelation_constrained,thresholded,median,T_AC,0.999604322820105,1,statistic evaluated independently across all seeds,0.9996
+ensemble,autocorrelation_constrained,thresholded,best,T_AC,1.018737160792167,1,seed 65 selected by thresholded eta_r,1.0187
+ensemble,autocorrelation_constrained,thresholded,worst,T_AC,1.0090183913291557,1,seed 25 selected by thresholded eta_r,1.0090
+ensemble,autocorrelation_constrained,thresholded,mean,M_nd_percent,0.0,%,statistic evaluated independently across all seeds,0.0000
+ensemble,autocorrelation_constrained,thresholded,median,M_nd_percent,0.0,%,statistic evaluated independently across all seeds,0.0000
+ensemble,autocorrelation_constrained,thresholded,best,M_nd_percent,0.0,%,seed 65 selected by thresholded eta_r,0.0000
+ensemble,autocorrelation_constrained,thresholded,worst,M_nd_percent,0.0,%,seed 25 selected by thresholded eta_r,0.0000
+threshold_change,autocorrelation_constrained,thresholded_minus_pre_threshold,median_abs,eta_r,0.000131165752288942,1,paired absolute within-seed change after thresholding at 0.5,1.31e-04
+threshold_change,autocorrelation_constrained,thresholded_minus_pre_threshold,max_abs,eta_r,0.0019157656110360133,1,paired absolute within-seed change after thresholding at 0.5,1.92e-03
+threshold_change,autocorrelation_constrained,thresholded_minus_pre_threshold,median_abs,T_AC,0.008482791328460082,1,paired absolute within-seed change after thresholding at 0.5,8.48e-03
+threshold_change,autocorrelation_constrained,thresholded_minus_pre_threshold,max_abs,T_AC,0.03920922272537475,1,paired absolute within-seed change after thresholding at 0.5,3.92e-02
+seed84,reflection,pre_threshold,value,eta_r,0.775466760834733,1,seed 84 pre-threshold evaluation,0.7755
+seed84,reflection,pre_threshold,value,T_AC,8.628342704051022,1,seed 84 pre-threshold evaluation,8.6283
+seed84,reflection,pre_threshold,value,M_nd_percent,0.5792640412222623,%,seed 84 pre-threshold evaluation,0.5793
+seed84,autocorrelation_constrained,pre_threshold,value,eta_r,0.8091846679998758,1,seed 84 pre-threshold evaluation,0.8092
+seed84,autocorrelation_constrained,pre_threshold,value,T_AC,0.9999960621864314,1,seed 84 pre-threshold evaluation,1.0000
+seed84,autocorrelation_constrained,pre_threshold,value,M_nd_percent,0.36322386557840775,%,seed 84 pre-threshold evaluation,0.3632
+penalty_sweep,alpha=0,pre_threshold,value,eta_r,0.7754667555807516,1,seed 84 pre-threshold evaluation,0.7755
+penalty_sweep,alpha=0,pre_threshold,value,T_AC,8.628340441849087,1,seed 84 pre-threshold evaluation,8.6283
+penalty_sweep,alpha=0,pre_threshold,value,M_nd_percent,0.5792562561644613,%,seed 84 pre-threshold evaluation,0.5793
+penalty_sweep,alpha=0.001,pre_threshold,value,eta_r,0.7902445166418948,1,seed 84 pre-threshold evaluation,0.7902
+penalty_sweep,alpha=0.001,pre_threshold,value,T_AC,2.23778406492317,1,seed 84 pre-threshold evaluation,2.2378
+penalty_sweep,alpha=0.001,pre_threshold,value,M_nd_percent,0.3101903782171395,%,seed 84 pre-threshold evaluation,0.3102
+penalty_sweep,alpha=0.01,pre_threshold,value,eta_r,0.8089856312017775,1,seed 84 pre-threshold evaluation,0.8090
+penalty_sweep,alpha=0.01,pre_threshold,value,T_AC,0.9768210013361196,1,seed 84 pre-threshold evaluation,0.9768
+penalty_sweep,alpha=0.01,pre_threshold,value,M_nd_percent,0.03162012597965889,%,seed 84 pre-threshold evaluation,0.0316
+penalty_sweep,alpha=0.05,pre_threshold,value,eta_r,0.8037064506960523,1,seed 84 pre-threshold evaluation,0.8037
+penalty_sweep,alpha=0.05,pre_threshold,value,T_AC,0.7790619078301534,1,seed 84 pre-threshold evaluation,0.7791
+penalty_sweep,alpha=0.05,pre_threshold,value,M_nd_percent,0.23880769200020016,%,seed 84 pre-threshold evaluation,0.2388
+penalty_sweep,alpha=0.1,pre_threshold,value,eta_r,0.7847573286706873,1,seed 84 pre-threshold evaluation,0.7848
+penalty_sweep,alpha=0.1,pre_threshold,value,T_AC,0.5605477981494739,1,seed 84 pre-threshold evaluation,0.5605
+penalty_sweep,alpha=0.1,pre_threshold,value,M_nd_percent,0.7070384185061697,%,seed 84 pre-threshold evaluation,0.7070
+penalty_sweep,alpha=0.15,pre_threshold,value,eta_r,0.7577701973439537,1,seed 84 pre-threshold evaluation,0.7578
+penalty_sweep,alpha=0.15,pre_threshold,value,T_AC,0.36253354616030886,1,seed 84 pre-threshold evaluation,0.3625
+penalty_sweep,alpha=0.15,pre_threshold,value,M_nd_percent,1.0859652776219224,%,seed 84 pre-threshold evaluation,1.0860
+penalty_sweep,alpha=0.2,pre_threshold,value,eta_r,0.7268070447899665,1,seed 84 pre-threshold evaluation,0.7268
+penalty_sweep,alpha=0.2,pre_threshold,value,T_AC,0.20892996253198243,1,seed 84 pre-threshold evaluation,0.2089
+penalty_sweep,alpha=0.2,pre_threshold,value,M_nd_percent,1.7639288404923268,%,seed 84 pre-threshold evaluation,1.7639
+penalty_sweep,alpha=0.5,pre_threshold,value,eta_r,0.6275277687290818,1,seed 84 pre-threshold evaluation,0.6275
+penalty_sweep,alpha=0.5,pre_threshold,value,T_AC,0.15657567894998625,1,seed 84 pre-threshold evaluation,0.1566
+penalty_sweep,alpha=0.5,pre_threshold,value,M_nd_percent,26.592070497753806,%,seed 84 pre-threshold evaluation,26.5921
+penalty_sweep,alpha=0.8,pre_threshold,value,eta_r,0.5266481579513665,1,seed 84 pre-threshold evaluation,0.5266
+penalty_sweep,alpha=0.8,pre_threshold,value,T_AC,0.13979028831199417,1,seed 84 pre-threshold evaluation,0.1398
+penalty_sweep,alpha=0.8,pre_threshold,value,M_nd_percent,39.498245037584695,%,seed 84 pre-threshold evaluation,39.4982
+penalty_sweep,alpha=1,pre_threshold,value,eta_r,0.37283176938305246,1,seed 84 pre-threshold evaluation,0.3728
+penalty_sweep,alpha=1,pre_threshold,value,T_AC,0.1396215738139445,1,seed 84 pre-threshold evaluation,0.1396
+penalty_sweep,alpha=1,pre_threshold,value,M_nd_percent,52.30180579719653,%,seed 84 pre-threshold evaluation,52.3018
+g_fit,optimized_parent,thresholded,value,eta_r,0.9782944123501698,1,thresholded FDTD evaluation,0.9783
+g_fit,optimized_parent,thresholded,value,T_AC,1.0466705703914714,1,thresholded FDTD evaluation,1.0467
+g_fit,G_reconstruction,thresholded,value,eta_r,0.9725514418068486,1,thresholded FDTD evaluation,0.9726
+g_fit,G_reconstruction,thresholded,value,T_AC,1.0430086031355714,1,thresholded FDTD evaluation,1.0430

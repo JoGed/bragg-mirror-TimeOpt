@@ -1,0 +1,17 @@
+run_type: reference
+grid:
+  n: 1201
+  dx: 20.0e-9
+  cfl: 0.95
+  t_steps: 100000
+geometry:
+  slab_i0: 150
+  slab_i1: 1010
+  src_pos: 70
+  refl_mon_pos: 40
+  inc_mon_pos: 100
+  trans_mon_pos: 1060
+design:
+  kind: periodic
+outputs:
+  output_dir: output/reference_large_periodic

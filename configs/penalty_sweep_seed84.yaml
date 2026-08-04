@@ -1,0 +1,19 @@
+run_type: optimization
+design:
+  kind: random
+  random_seed: 84
+objective:
+  mode: eta_r_t_ac_penalty
+autocorrelation:
+  enabled: true
+  constraint: false
+  bound: 1.0
+  penalty_alpha: 0.01
+optimizer:
+  maxeval: 160
+  move_limit: 0.2
+  density_filter_radius_cells: 2.001
+  polish_maxeval: 1840
+outputs:
+  output_dir: output/penalty_sweep_seed84/alpha_0p01
+  evaluate_thresholded: false

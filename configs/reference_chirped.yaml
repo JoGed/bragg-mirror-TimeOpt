@@ -1,0 +1,5 @@
+run_type: reference
+design:
+  kind: chirped_g
+outputs:
+  output_dir: output/reference_chirped

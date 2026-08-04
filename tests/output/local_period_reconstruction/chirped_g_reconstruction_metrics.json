@@ -1,0 +1,27 @@
+{
+  "band_mean_reflectance_absolute_difference": 0.001138487045186265,
+  "band_reflectance_rmse": 0.009117861604677422,
+  "case": "chirped_g",
+  "eta_r_absolute_difference": 0.0008849398210911685,
+  "eta_r_original": 0.7754092365740554,
+  "eta_r_reconstructed": 0.7745242967529642,
+  "fit": {
+    "G_fit": {
+      "L_nm": 7200.0,
+      "a1_rad_per_um": 16.439868991434036,
+      "a2_rad_per_um": 11.537832914686843,
+      "coordinate_definition": "x=0 at the left design boundary",
+      "formula": "G_fit(x)=a1-(a1-a2)*x/L",
+      "model": "LinearGModel",
+      "sample_count": 30
+    },
+    "filling_factor_fit": {
+      "b0": 0.5,
+      "formula": "D(x)=b0",
+      "model": "ConstantFillingFactorModel"
+    }
+  },
+  "fit_quantity": "G",
+  "phase_offset_rad": 0.11044661672776616,
+  "pixel_mismatch_fraction": 0.002777777777777778
+}
