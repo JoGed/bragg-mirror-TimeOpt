@@ -102,37 +102,25 @@ uv run python scripts/metric_summary.py supplement --check
 ```
 
 Both commands read the run trees under `--root`, which defaults to `output` and
-therefore matches the directories written by the commands above. The archived
-canonical runs are distributed under `output/publication`, so verify them with:
+therefore matches the directories written by the commands above. After
+extracting the downloaded canonical results under `output/publication`, verify
+them with:
 
 ```bash
 uv run python scripts/metric_summary.py supplement --check --root output/publication
 ```
 
 The command exits with an error and lists every differing value if a rerun does
-not reproduce the checked scalar results. For exploratory summaries of arbitrary runs:
+not reproduce the checked scalar results.
 
-```bash
-uv run python scripts/metric_summary.py runs <run-or-ensemble-directory> [...]
-```
+## Canonical dataset
 
-To regenerate the README animation from a canonical run:
-
-```bash
-uv run python scripts/propagation_gif.py <run-directory> \
-  --variant thresholded --output-dir output/propagation_gif
-```
-
-Copy the resulting `propagation.gif` to `supplement/propagation.gif` only after
-checking the rendered field, time window, and reported metrics.
-
-
-## Archived data
-
-Canonical results are under `output/publication`. Terminal scalar results are
-stored in `summary.json` at `evaluations.<variant>.metrics`; the corresponding
-directories contain the evaluated designs and spectra. `metrics.csv` contains
-the MMA iteration history, not the terminal saved-design results.
+Download the canonical results from
+[Zenodo](https://doi.org/10.5281/zenodo.21808739) and extract them so that they
+are located under `output/publication/`. Terminal scalar results are stored in
+`summary.json` at `evaluations.<variant>.metrics`; the corresponding directories
+contain the evaluated designs and spectra. `metrics.csv` contains the MMA
+iteration history, not the terminal saved-design results.
 
 
 ## Verify scientific reliability

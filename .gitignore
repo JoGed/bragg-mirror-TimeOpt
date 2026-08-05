@@ -1,5 +1,6 @@
 # Generated simulation and optimization outputs
-output/
+output/*
+!output/.gitkeep
 !tests/output/
 !tests/output/**
 

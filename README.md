@@ -3,7 +3,8 @@
 This repo provides a finite-difference time-domain (FDTD) framework using
 topology optimization (TopOpt), which was used to produce the results presented
 in our article "_Spectrally smooth broadband response via autocorrelation-constrained
-inverse design_". The data can be found in the output directory. The project was developed in the TopOpt group at DTU as part of the AMSTRAD project.
+inverse design_". The project was developed in the TopOpt group at DTU as part
+of the Villum Investigator Project AMSTRAD (VIL54487).
 
 ## What it does:
 
@@ -13,7 +14,7 @@ delayed ringing through an autocorrelation-based metric, which serves as a way
 of smoothing the broadband response.
 
 <p align="center">
-  <img src="supplement/propagation.gif" width="760" alt="Field propagation and reflectance of the best design">
+  <img src="supplement/propagation.gif" width="600" alt="Field propagation and reflectance of the best design">
 </p>
 
 In detail, it maximizes the reflected energy fraction,
@@ -66,18 +67,13 @@ Commands for reproducing and checking the results are provided in
 [`REPRODUCING.md`](REPRODUCING.md). The checked scalar results and the values from every contributing run are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
 and the accompanying CSV files.
 
+The canonical simulation and optimization results can be downloaded from
+[Zenodo](https://doi.org/10.5281/zenodo.21808739).
+
 ## Citation
+Paper: **[To-be-added]**:
 
-If you use or extend this tool, please cite the accompanying paper **[To be added when accepted]**:
 
-```bibtex
-@misc{joged_grating_2026,
-  author       = {Gedeon, Johannes and Christiansen, Rasmus E. and Sigmund, Ole},
-  title        = {Spectrally smooth broadband response via autocorrelation-constrained
-inverse design},
-  year         = {2026},
-}
-```
 
 ## License
 
