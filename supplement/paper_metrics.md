@@ -63,7 +63,9 @@ their source paths and summary hashes are recorded in `run_metrics.csv`.
 - Thresholding changes are paired within each seed and use absolute differences.
 - Seed 84 and penalty-sweep tables use a fresh forward evaluation of the saved pre-threshold density.
 - The penalty sweep has no thresholded comparison; all runs reached the 2000-iteration limit, and the
-  alpha >= 0.2 tail retains a persistent MMA cycle rather than satisfying a convergence criterion.
-- `M_nd_percent` is computed directly from density and should be interpreted at low precision for
-  nearly binary designs.
+  alpha >= 0.2 tail retains a persistent MMA oscillation rather than satisfying a convergence criterion.
+  Exact terminal values in this oscillating tail can depend on floating-point summation order across
+  platforms, so independent reruns should reproduce the trade-off rather than each endpoint exactly.
+- `M_nd_percent` is a pointwise functional of density and reflects small density differences more
+  directly than the integrated `eta_r` and `T_AC` responses; it should be interpreted at low precision.
 - The G-fit table uses thresholded parent and reconstructed FDTD evaluations.

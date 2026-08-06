@@ -94,12 +94,20 @@ This deterministically writes:
 - `supplement/paper_metrics.md`: the same scalar results in a human-readable
   form.
 
-To independently extract the metrics again and compare them with the checked
-supplement at its displayed precision, run:
+To compare a fresh rerun with the checked supplement, run:
 
 ```bash
-uv run python scripts/metric_summary.py supplement --check
+uv run python scripts/metric_summary.py supplement --check-reproduction
 ```
+
+This requires the stable results to match at displayed precision. It also
+reports, without treating them as failures, two kinds of penalty-sweep
+difference. For `alpha >= 0.2`, the runs reach the fixed 2000-iteration limit
+inside a persistent MMA oscillation rather than at a converged point, so their
+exact endpoints can depend on floating-point summation order across platforms.
+At every penalty weight, `M_nd_percent` is a pointwise functional of density and
+therefore reflects small density differences more directly than the integrated
+`eta_r` and `T_AC` responses.
 
 Both commands read the run trees under `--root`, which defaults to `output` and
 therefore matches the directories written by the commands above. After
@@ -110,8 +118,9 @@ them with:
 uv run python scripts/metric_summary.py supplement --check --root output/publication
 ```
 
-The command exits with an error and lists every differing value if a rerun does
-not reproduce the checked scalar results.
+The strict canonical-data command exits with an error and lists every differing
+value, including the cycle-sensitive penalty endpoints. It verifies that the
+downloaded artifacts are exactly those used for the checked scalar supplement.
 
 ## Canonical dataset
 

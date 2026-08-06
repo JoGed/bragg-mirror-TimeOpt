@@ -492,9 +492,11 @@ def render_supplement_markdown(supplement_rows: list[dict[str, Any]]) -> str:
             "- Thresholding changes are paired within each seed and use absolute differences.",
             "- Seed 84 and penalty-sweep tables use a fresh forward evaluation of the saved pre-threshold density.",
             "- The penalty sweep has no thresholded comparison; all runs reached the 2000-iteration limit, and the",
-            "  alpha >= 0.2 tail retains a persistent MMA cycle rather than satisfying a convergence criterion.",
-            "- `M_nd_percent` is computed directly from density and should be interpreted at low precision for",
-            "  nearly binary designs.",
+            "  alpha >= 0.2 tail retains a persistent MMA oscillation rather than satisfying a convergence criterion.",
+            "  Exact terminal values in this oscillating tail can depend on floating-point summation order across",
+            "  platforms, so independent reruns should reproduce the trade-off rather than each endpoint exactly.",
+            "- `M_nd_percent` is a pointwise functional of density and reflects small density differences more",
+            "  directly than the integrated `eta_r` and `T_AC` responses; it should be interpreted at low precision.",
             "- The G-fit table uses thresholded parent and reconstructed FDTD evaluations.",
             "",
         ]
@@ -530,6 +532,47 @@ def check_supplement_rows(actual: list[dict[str, Any]], expected_path: Path) -> 
                 f"(full-precision delta {delta:+.6e})"
             )
     return differences
+
+
+def check_reproduction_rows(actual: list[dict[str, Any]], expected_path: Path) -> tuple[list[str], list[str]]:
+    """Separate stable-result failures from documented penalty advisories.
+
+    Penalty runs with alpha >= 0.2 terminate inside a persistent MMA cycle, so
+    their exact endpoint is sensitive to floating-point summation order.  The
+    density-derived ``M_nd_percent`` is also intentionally treated at low
+    precision throughout the penalty sweep.  Differences in those rows remain
+    visible but do not make an otherwise valid cross-platform rerun fail.
+    """
+    expected = _read_csv(expected_path)
+    key_fields = ("result_group", "case", "variant", "statistic", "metric")
+    expected_by_key = {tuple(row[field] for field in key_fields): row for row in expected}
+    actual_by_key = {tuple(str(row[field]) for field in key_fields): row for row in actual}
+    failures: list[str] = []
+    advisories: list[str] = []
+    for key in sorted(expected_by_key.keys() | actual_by_key.keys()):
+        if key not in expected_by_key:
+            failures.append(f"unexpected row: {key}")
+            continue
+        if key not in actual_by_key:
+            failures.append(f"missing row: {key}")
+            continue
+        expected_row = expected_by_key[key]
+        actual_row = actual_by_key[key]
+        if actual_row["paper_display"] == expected_row["paper_display"]:
+            continue
+        delta = float(actual_row["value"]) - float(expected_row["value"])
+        difference = (
+            f"{key}: expected {expected_row['paper_display']}, got {actual_row['paper_display']} "
+            f"(full-precision delta {delta:+.6e})"
+        )
+        alpha = (
+            float(actual_row["case"].removeprefix("alpha=")) if actual_row["result_group"] == "penalty_sweep" else None
+        )
+        if alpha is not None and (alpha >= 0.2 or actual_row["metric"] == "M_nd_percent"):
+            advisories.append(difference)
+        else:
+            failures.append(difference)
+    return failures, advisories
 
 
 def _print_run_summary(path: Path) -> None:
@@ -593,7 +636,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     supplement.add_argument(
         "--check", action="store_true", help="Verify against output-dir/paper_metrics.csv without writing."
     )
+    supplement.add_argument(
+        "--check-reproduction",
+        action="store_true",
+        help="Check stable rerun values while reporting cycle-sensitive penalty endpoints as advisories.",
+    )
     args = parser.parse_args(argv)
+    if args.command == "supplement" and args.check and args.check_reproduction:
+        parser.error("--check and --check-reproduction are mutually exclusive")
     return args if args.command != "supplement" else resolve_run_dirs(args)
 
 
@@ -604,6 +654,19 @@ def main(argv: list[str] | None = None) -> None:
             _print_run_summary(path)
         return
     run_rows, supplement_rows = collect_supplement_metrics(args)
+    if args.check_reproduction:
+        failures, advisories = check_reproduction_rows(supplement_rows, args.output_dir / "paper_metrics.csv")
+        for advisory in advisories:
+            CONSOLE.print(f"[yellow]advisory: {advisory}[/yellow]")
+        if failures:
+            for failure in failures:
+                CONSOLE.print(f"[red]{failure}[/red]")
+            raise SystemExit(f"Reproduction verification failed with {len(failures)} stable-result difference(s).")
+        CONSOLE.print(
+            "[green]Stable results match the checked scalar supplement at displayed precision; "
+            f"reported {len(advisories)} cycle-sensitive or low-precision penalty difference(s).[/green]"
+        )
+        return
     if args.check:
         differences = check_supplement_rows(supplement_rows, args.output_dir / "paper_metrics.csv")
         if differences:

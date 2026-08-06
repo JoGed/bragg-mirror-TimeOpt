@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ from scripts.metric_summary import (
     SUPPLEMENT_COLUMNS,
     SUPPLEMENT_RUN_DIRS,
     _write_csv,
+    check_reproduction_rows,
     check_supplement_rows,
     collect_supplement_metrics,
     load_metrics,
@@ -174,6 +176,38 @@ def test_supplement_generation_and_check_are_deterministic(tmp_path) -> None:
     differences = check_supplement_rows(supplement_rows, expected)
     assert len(differences) == 1
     assert "expected 9.9999" in differences[0]
+
+
+def test_reproduction_check_reports_cycle_sensitive_penalty_differences(tmp_path) -> None:
+    args = _supplement_fixture(tmp_path)
+    _, supplement_rows = collect_supplement_metrics(args)
+    expected = tmp_path / "paper_metrics.csv"
+    _write_csv(expected, SUPPLEMENT_COLUMNS, supplement_rows)
+
+    actual = copy.deepcopy(supplement_rows)
+    cycling = next(
+        row
+        for row in actual
+        if row["result_group"] == "penalty_sweep" and row["case"] == "alpha=0.5" and row["metric"] == "eta_r"
+    )
+    cycling["value"] = 0.1234
+    cycling["paper_display"] = "0.1234"
+    failures, advisories = check_reproduction_rows(actual, expected)
+    assert failures == []
+    assert len(advisories) == 1
+    assert "alpha=0.5" in advisories[0]
+
+    stable = next(
+        row
+        for row in actual
+        if row["result_group"] == "penalty_sweep" and row["case"] == "alpha=0.1" and row["metric"] == "eta_r"
+    )
+    stable["value"] = 0.2345
+    stable["paper_display"] = "0.2345"
+    failures, advisories = check_reproduction_rows(actual, expected)
+    assert len(failures) == 1
+    assert "alpha=0.1" in failures[0]
+    assert len(advisories) == 1
 
 
 def test_checked_supplement_markdown_is_generated_from_csv() -> None:
