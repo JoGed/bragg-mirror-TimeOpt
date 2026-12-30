@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
-from scripts import run_revision_mma
+from scripts import run_mma
 from scripts.evaluate_design import parse_args
 from scripts.prepare_article_asw_scan import asw_settings
 
@@ -49,10 +49,10 @@ def test_read_asw_acquisition_and_release():
     ],
 )
 def test_sensitivity_config(tmp_path, monkeypatch, method, options, expected):
-    monkeypatch.setattr(run_revision_mma.telemetry, "configure", lambda *args: None)
-    monkeypatch.setattr(run_revision_mma, "run_optimization", lambda *args, **kwargs: {})
+    monkeypatch.setattr(run_mma.telemetry, "configure", lambda *args: None)
+    monkeypatch.setattr(run_mma, "run_optimization", lambda *args, **kwargs: {})
     output = tmp_path / method
-    run_revision_mma.main(["--method", method, "--output-dir", str(output), "--seed", "95", *options])
+    run_mma.main(["--method", method, "--output-dir", str(output), "--seed", "95", *options])
     cfg = load_config(output / "config.yaml")
     assert cfg.design.random_seed == 95
     ac = cfg.autocorrelation
@@ -71,7 +71,7 @@ def test_sensitivity_config(tmp_path, monkeypatch, method, options, expected):
 )
 def test_reject_invalid_ac_controls(tmp_path, options):
     with pytest.raises(SystemExit):
-        run_revision_mma.main(["--output-dir", str(tmp_path / "bad"), *options])
+        run_mma.main(["--output-dir", str(tmp_path / "bad"), *options])
     assert not (tmp_path / "bad").exists()
 
 
@@ -104,7 +104,7 @@ def _replay_source_grid_fit(source, tmp_path, monkeypatch):
 def test_reconstruction_grid_choice(tmp_path, monkeypatch):
     assert parse_args(["reconstruct", "run"]).fit_grid == "target"
     assert parse_args(["reconstruct", "run", "--fit-grid", "source"]).fit_grid == "source"
-    cfg = load_config("examples/tap-long.yaml")
+    cfg = load_config("examples/long-grating.yaml")
     density = make_chirped_g_grating(cfg)
     x_nm = (np.arange(density.size) + 0.5) * cfg.grid.dx * 1e9
     source = tmp_path / "source"

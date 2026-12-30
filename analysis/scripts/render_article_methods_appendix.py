@@ -35,7 +35,7 @@ def main():
         required=True,
         help="Measured original vector edges for a portable dataset restore",
     )
-    p.add_argument("--dataset-root", type=Path, help="Extracted revision dataset")
+    p.add_argument("--dataset-root", type=Path, help="Extracted dataset")
     a = p.parse_args()
     out = a.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)

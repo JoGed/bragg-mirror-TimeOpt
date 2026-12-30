@@ -1,4 +1,4 @@
-"""Plot helpers used in the TAP revision, extracted verbatim from render_article_derivative_appendix.py."""
+"""Legend keys for the reflectance and autocorrelation plots."""
 
 from matplotlib.legend_handler import HandlerBase
 from matplotlib.lines import Line2D

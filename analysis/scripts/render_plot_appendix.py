@@ -1,4 +1,4 @@
-"""Plot helpers used in the TAP revision, extracted verbatim from render_plot_appendix.py."""
+"""Plot the incident spectrum and the photonic-crystal fields."""
 
 import matplotlib.patheffects as effects
 import matplotlib.pyplot as plt

@@ -310,7 +310,7 @@ def main():
     source_figure = figure_dir / "fig6-reconstruction.pdf"
     if args.figure_dir:
         inputs[str(source_figure)] = digest(source_figure)
-        shutil.copy2(source_figure, args.article_dir / "images/g-fit-revised.pdf")
+        shutil.copy2(source_figure, args.article_dir / "images/g-fit-seed84.pdf")
     record = {
         "simulations_started": 0,
         "recomputed_fit_grid": "source",

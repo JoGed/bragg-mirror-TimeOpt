@@ -23,7 +23,9 @@ def main():
         "--long-dir", type=Path, help="Saved long campaign; defaults to filtered study"
     )
     parser.add_argument(
-        "--long-assets-dir", type=Path, help="Checked assets from render_completed_long.py"
+        "--long-assets-dir",
+        type=Path,
+        help="Directory containing the long-grating spectra and metrics",
     )
     args = parser.parse_args()
     root, out = args.workspace_root.resolve(), args.output_dir.resolve()
@@ -59,7 +61,7 @@ def main():
     )
     apply_paper_style()
     campaign = (args.long_dir or root / "bragg-gratings/long/optimization").resolve()
-    long_root = (args.long_assets_dir or campaign / "revision-assets").resolve()
+    long_root = (args.long_assets_dir or campaign.parent / "metrics/long-assets").resolve()
     manifest = json.loads(track(long_root / "manifest.json").read_text())
     assert manifest["all_final_validation_checks_pass"]
     metrics = csv(long_root / "metrics.csv")

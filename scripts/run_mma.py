@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one Bragg-grating MMA optimization using the settings of the TAP revision."""
+"""Run an MMA optimization of a Bragg grating."""
 
 from __future__ import annotations
 

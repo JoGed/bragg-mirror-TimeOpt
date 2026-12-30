@@ -107,7 +107,7 @@ def render(
     style_metadata = apply_paper_style(font_dir=font_dir)
     # Measured vector spine coordinates from supplied g-fit.pdf (252 x 247 pt).
     # Preserve physical axes sizes; reserve 12 pt between groups and 14 pt below
-    # for the reviewer's centered panel letters. Never mirror physical geometry.
+    # for the centered panel labels. Preserve the orientation of the grating.
     width_pt, height_pt = ARTICLE_COLUMN_WIDTH_PT, 273.0
     left_pt, right_pt = ARTICLE_SPECTRUM_X_PT
     fig = plt.figure(figsize=(width_pt / 72, height_pt / 72))

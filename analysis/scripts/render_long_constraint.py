@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot the completed filtered long-grating controls for response R2-2.
+"""Compare long gratings with and without the AC constraint.
 
 Reads saved native FDTD spectra only; performs no simulation or optimization.
 """

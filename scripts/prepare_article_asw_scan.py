@@ -67,7 +67,7 @@ def capture(run, dest, reference=None):
         optimizer=replace(cfg.optimizer, maxeval=iteration - 1, polish_maxeval=0),
         outputs=replace(cfg.outputs, evaluate_thresholded=False),
     )
-    with TemporaryDirectory(prefix="tap-asw-scan-") as tmp:
+    with TemporaryDirectory(prefix="asw-scan-") as tmp:
         policy = SingleSourcePolicy(
             Path(tmp),
             total=protocol["total_updates"],

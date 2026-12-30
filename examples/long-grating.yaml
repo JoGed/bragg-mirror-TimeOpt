@@ -45,7 +45,7 @@ optimizer:
   polish_start_from_filtered_physical: true
 outputs:
   evaluate_thresholded: true
-  output_dir: output/tap-long-penalty
+  output_dir: output/long-grating-penalty
   plot_density: false
   plot_format: png
   plot_optimization_history: true

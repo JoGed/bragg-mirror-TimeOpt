@@ -64,8 +64,8 @@ time steps. These runs require substantially more memory than the short gratings
 ```bash
 LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
 for method in energy penalty; do
-  uv run --no-sync python scripts/run_revision_mma.py --method "$method" \
-    --config examples/tap-long.yaml \
+  uv run --no-sync python scripts/run_mma.py --method "$method" \
+    --config examples/long-grating.yaml \
     --initial-density "$LONG/penalty/optimization/attempt-0001/imported-density.npz" \
     --output-dir "output/long-$method" || break
 done
@@ -100,7 +100,7 @@ and 300 unfiltered MMA updates.
 ```bash
 seed=84
 for method in energy constraint penalty derivative asw; do
-  uv run --no-sync python scripts/run_revision_mma.py --method "$method" \
+  uv run --no-sync python scripts/run_mma.py --method "$method" \
     --seed "$seed" --output-dir "output/comparison/$method-$seed" || break
 done
 ```
@@ -118,7 +118,7 @@ $\eta_{\mathrm r}$ and $\mathcal T_{\mathrm{AC}}$ over the full broadband record
 
 ## Sensitivity and timing
 
-Use `scripts/run_revision_mma.py` with seeds 29, 92 and 95 for each setting.
+Use `scripts/run_mma.py` with seeds 29, 92 and 95 for each setting.
 
 | Method | Option | Values |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Check the derivative coefficient, pulse history and fitted geometry.
 ```bash
 uv run --no-sync python scripts/check_derivative_calibration.py --data-dir "$DATA"
 uv run --no-sync python scripts/check_asw_history.py --data-dir "$DATA" --output output/asw-history.json
-GRATING_DATA="$DATA" uv run --no-sync pytest -q tests/test_revision_replay.py
+GRATING_DATA="$DATA" uv run --no-sync pytest -q tests/test_grating_replay.py
 ```
 
 To reevaluate the five designs for seed 84, reproduce the first adapted
@@ -152,7 +152,7 @@ pulse and check all 360 gradient components of the binarized AC-constrained
 grating in Fig. 4(a), run
 
 ```bash
-uv run --no-sync python scripts/check_revision_results.py \
+uv run --no-sync python scripts/check_grating_results.py \
   --data-dir "$DATA" --seed 84 --output output/check-084.json
 uv run --no-sync python scripts/prepare_article_asw_scan.py \
   --run-dir "$DATA/bragg-gratings/comparison/adaptive-weighting/jobs/asw/seed-084/attempt-0001/run" \

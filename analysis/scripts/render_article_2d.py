@@ -19,7 +19,7 @@ from paper_plot_style import (
     INCIDENT_SPECTRUM,
     apply_paper_style,
 )
-from render_compact_review import Inputs
+from plot_inputs import Inputs
 from render_plot_appendix import plot_fields, save, selected_npz, source_axes
 from scientific_notation import AC_PENALTY, MAX_ETA
 

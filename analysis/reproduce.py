@@ -39,8 +39,8 @@ def commands(root):
         ["--input-dir", root / "bragg-gratings/comparison/pulse"],
     )
     yield (
-        "response-gradient",
-        "render_r1_gradient_response",
+        "gradient-check",
+        "render_gradient_check",
         ["--components-dir", root / "bragg-gratings/validation/gradient/seed-84"],
     )
     yield "evidence", "evidence", ["--data-dir", root]
@@ -111,9 +111,9 @@ def commands(root):
         "render_mma_reading",
         ["--input-dir", cohort, "--dataset-root", root],
     )
-    yield "response-constraint", "render_r2_parameter_response", ["--input-dir", long]
+    yield "long-constraint", "render_long_constraint", ["--input-dir", long]
     yield (
-        "response-duration",
+        "long-duration",
         "render_reading_summary",
         [
             "--workspace-root",

@@ -1,4 +1,4 @@
-"""Plot helpers used in the TAP revision, extracted verbatim from render_compact_review.py."""
+"""Record the source files and checksums used to generate a figure."""
 
 import hashlib
 import json

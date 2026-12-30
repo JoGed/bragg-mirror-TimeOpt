@@ -19,7 +19,7 @@ def test_default_penalty_weight_is_0p01() -> None:
         "configs/statistics_reflection.yaml",
         "configs/statistics_autocorrelation_constrained.yaml",
         "configs/penalty_sweep_seed84.yaml",
-        "examples/tap-long.yaml",
+        "examples/long-grating.yaml",
         "configs/reference_periodic.yaml",
         "configs/reference_chirped.yaml",
         "configs/reference_large_periodic.yaml",
@@ -45,7 +45,7 @@ def test_configs_contains_exactly_the_seven_supported_yaml_files() -> None:
 def test_supported_iteration_budgets_and_geometry() -> None:
     statistics = load_config("configs/statistics_reflection.yaml")
     sweep = load_config("configs/penalty_sweep_seed84.yaml")
-    g_fit = load_config("examples/tap-long.yaml")
+    g_fit = load_config("examples/long-grating.yaml")
     assert statistics.optimizer.maxeval + statistics.optimizer.polish_maxeval == 460
     assert sweep.optimizer.maxeval + sweep.optimizer.polish_maxeval == 2000
     assert sweep.outputs.evaluate_thresholded is False

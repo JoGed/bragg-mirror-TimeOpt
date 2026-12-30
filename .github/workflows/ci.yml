@@ -31,7 +31,7 @@ jobs:
       - name: Check configuration, geometry, statistics and 1D replay without FDTD runs
         run: |
           uv run --no-sync pytest tests/test_config_design_source.py tests/test_local_period_reconstruction.py \
-            tests/test_mma_filter.py tests/test_statistics_script.py tests/test_revision_replay.py
+            tests/test_mma_filter.py tests/test_statistics_script.py tests/test_grating_replay.py
           git diff --exit-code
       - name: Check analysis scripts
         working-directory: analysis

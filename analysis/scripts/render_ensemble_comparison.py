@@ -48,8 +48,7 @@ def read(path):
 def common_spectral_limits(data):
     """Use the common saved, trusted support; never extrapolate curve ends.
 
-    This follows the original paper's source-defined plotting range, rather
-    than the wider 235--360 THz loader window. No metric band is changed.
+    The incident spectrum defines the plotting range. The metric band is unchanged.
     """
     rows = [r for arms in data.values() for group in arms.values() for r in group]
     f = rows[0]["f"]
@@ -363,9 +362,7 @@ def main():
         action="store_true",
         help="Use a shorter canvas for the supplementary figure page.",
     )
-    p.add_argument(
-        "--dataset-root", type=Path, required=True, help="Root of the extracted revision dataset"
-    )
+    p.add_argument("--dataset-root", type=Path, required=True, help="Root of the extracted dataset")
     a = p.parse_args()
     out = a.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)

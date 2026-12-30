@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay saved TAP endpoints, Gaussian power mixtures and frozen-source gradients."""
+"""Replay saved grating results, Gaussian power mixtures and frozen-source gradients."""
 
 import argparse
 import json

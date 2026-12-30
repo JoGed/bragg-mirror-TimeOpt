@@ -1,4 +1,4 @@
-"""Original manuscript typography for derived revision figures (no global installs).
+"""Typography and line styles for the figures.
 
 Style source: recovered paper_plots.py at 05ba88ceec89848e6df1c05b047ee811cd8653b2.
 Times text, Computer Modern math; 9-pt labels and 8-pt ticks/legends at one column.

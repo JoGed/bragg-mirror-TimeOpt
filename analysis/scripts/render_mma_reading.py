@@ -182,9 +182,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input-dir", type=Path, required=True)
     p.add_argument("--output-dir", type=Path, required=True)
-    p.add_argument(
-        "--dataset-root", type=Path, required=True, help="Root of the extracted revision dataset"
-    )
+    p.add_argument("--dataset-root", type=Path, required=True, help="Root of the extracted dataset")
     a = p.parse_args()
     source, out = a.input_dir.resolve(), a.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -433,7 +431,7 @@ def main():
         height=3.75,
         shared_legend=shared_legend,
     )
-    # Cost is a separate optional response/dossier figure, not a third main panel.
+    # Plot the computational cost separately.
     fig, ax = plt.subplots(figsize=(3.48, 2.65))
     for arm, label, color in zip(arms, plot_labels, colors):
         eta, _, work = curves[arm]

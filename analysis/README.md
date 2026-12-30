@@ -1,6 +1,6 @@
 # Evaluating the saved results
 
-Download [bragg-mirror-TimeOpt-data-v2.zip](https://doi.org/10.5281/zenodo.21808738)
+Download [bragg-mirror-TimeOpt-data.zip](https://doi.org/10.5281/zenodo.21808738)
 and extract it into a separate directory. In `analysis/`, run the following commands with [uv](https://docs.astral.sh/uv/).
 
 ```bash
@@ -28,4 +28,4 @@ Liberation Serif. In WSL, set `export AC_FONT_DIR=/mnt/c/Windows/Fonts` if neede
 
 **ZIP SHA-256**
 
-`6e297a1488af7b2efbfd8a70d7b74ded69fed3f8e9cf7d08c2969b33b75ff9c3`
+`d585726d10338b808936c7ce81fcfb27a3792308135a98f65e5dee339d557608`

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot the saved finite-difference checks for response R1-4."""
+"""Compare the adjoint sensitivities with finite differences."""
 
 import argparse
 import hashlib

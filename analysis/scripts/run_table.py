@@ -1,4 +1,4 @@
-"""Export per-design observations for the revised paper from the extracted dataset.
+"""Export per-design results from the grating and reflector data.
 
 The first 13 columns retain the original run table's layout. Blank entries mean
 that a quantity is inapplicable or absent in that evaluation. The 1D spectra
