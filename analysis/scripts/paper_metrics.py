@@ -533,7 +533,7 @@ NOTES = {
     "We rank the designs by the binarized reflected energy fraction and report both states of the selected designs. "
     "For the AC constraint, both best columns use seed 65. Ranking by the continuous values gives seed 79. Means and medians are taken separately for each quantity.",
     "sweep": "The weight sweep uses 2,000 MMA updates per run. At zero weight, the values round to those for seed 84 in Fig. 4 after 460 updates. For $\\alpha\\geq 0.2$, the last iterates oscillate and the terminal values can depend on rounding.",
-    "long": "The two designs in Fig. 6 start from the same grating previously optimized for reflected energy. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.",
+    "long": "The two optimizations in Fig. 6 start from the same density. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.",
     "comparison": "These are separate runs with the same 100 starting densities and 460 MMA updates. ASW denotes adaptive spectral weighting. The AC metric is evaluated with the original broadband pulse.",
     "crystal": "The minimum is sampled over $0.26\\leq fa/c_0\\leq 0.40$ at 48 cells per period.",
     "sensitivity": "The cutoff refers to the Hilbert envelope of the incident autocorrelation, normalized by its zero-lag value. It is 0.01 in the weight and bound studies. The cutoff study uses $\\alpha=0.01$, so one set of three runs is shared.",

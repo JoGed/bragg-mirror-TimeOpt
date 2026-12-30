@@ -6,8 +6,8 @@ The analysis uses its own Python environment.
 
 Download `bragg-mirror-TimeOpt-data-v2.zip` from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738).
-The ZIP file has a size of 14,406,710,070 bytes and the SHA-256 checksum
-`ebe19a1bf40ec69c14586a23d5dbd203cce28e46959582e9b14110c8fa0e7bfc`.
+The ZIP file has a size of 14,406,710,165 bytes and the SHA-256 checksum
+`a868b600aa2edc00368cab96b76e34603b2162e04314f11e1e460fb4ea8eeec1`.
 
 Extract the data into a separate folder. Open a terminal in the
 `analysis` folder of the code and set `DATA` to the extracted folder

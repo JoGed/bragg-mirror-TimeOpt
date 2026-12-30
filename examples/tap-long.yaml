@@ -1,4 +1,4 @@
-# Selected long-grating continuation. Supply --initial-density from the revision dataset.
+# Long grating (Fig. 6). Supply --initial-density as described in REPRODUCING.md.
 autocorrelation:
   bound: 1.0
   constraint: false

@@ -56,7 +56,7 @@ The weight sweep uses 2,000 MMA updates per run. At zero weight, the values roun
 | AC penalty | 0.9761 | 1.0599 | 0.9442 | 0.0000 | 0.0090 |
 | $G(x)$ reconstruction | 0.9711 | 1.0390 | 0.8502 | 0.0000 | 0.0965 |
 
-The two designs in Fig. 6 start from the same grating previously optimized for reflected energy. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.
+The two optimizations in Fig. 6 start from the same density. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.
 
 ## Linear fit on the 10 nm grid
 

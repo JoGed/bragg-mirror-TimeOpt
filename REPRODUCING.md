@@ -169,9 +169,9 @@ For the timing comparison use `--method energy --no-ac-diagnostics`,
 
 ## Long grating and reconstruction (Fig. 6)
 
-The long grating uses a previously optimized starting density for seed 84.
-The two optimizations use a 10 nm mesh, 800,000 time steps and a move
-limit of 0.1. We used 250 iterations with a 20 nm filter radius followed
+Both optimizations start from the same density (seed 84). We used a
+10 nm mesh, 800,000 time steps and a move limit of 0.1. We performed
+250 iterations with a 20 nm filter radius followed
 by 400 iterations without filtering. These runs require considerably
 more memory and time than the short-grating examples.
 

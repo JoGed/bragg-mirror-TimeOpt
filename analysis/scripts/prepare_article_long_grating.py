@@ -160,6 +160,15 @@ def main():
         ]
         assert np.array_equal(radii, expected)
     assert np.array_equal(*starts)
+    selection = read_json(dataset / "bragg-gratings/long/selection/selection.json")
+    seed = selection["selected_seed"]
+    source_density = (
+        dataset
+        / f"bragg-gratings/long/selection/energy_seed{seed}/result/pre_threshold/density.npz"
+    )
+    inputs[str(source_density)] = digest(source_density)
+    with np.load(source_density, allow_pickle=False) as data:
+        np.testing.assert_array_equal(starts[0], np.repeat(data["density"], 2))
     opt = configurations["PenaltyOpt"]
     other = configurations["EnergyOpt"]
     assert all(other[k] == opt[k] for k in ["grid", "geometry", "materials", "source", "optimizer"])
@@ -306,7 +315,7 @@ def main():
         "simulations_started": 0,
         "recomputed_fit_grid": "source",
         "selected_formulation": "AC penalty, alpha=0.01; binarized designs",
-        "initial_origin": "same selected coarse energy-optimized density; see REPRODUCING.md",
+        "initial_origin": source_density.relative_to(dataset).as_posix(),
         "initial_density_array_sha256": hashlib.sha256(
             starts[0].astype(np.float64).tobytes()
         ).hexdigest(),
@@ -323,7 +332,10 @@ def main():
         "figure_sha256": inputs.get(str(source_figure)),
         "commands": {key: str(value) for key, value in vars(args).items()},
     }
-    expected = read_json(dataset / "bragg-gratings/long/metrics/long-grating-values.json")["values"]
+    archived = read_json(dataset / "bragg-gratings/long/metrics/long-grating-values.json")
+    for key in ("initial_origin", "initial_density_array_sha256"):
+        assert record[key] == archived[key], key
+    expected = archived["values"]
     if expected.keys() != values.keys():
         raise ValueError("Unexpected long-grating quantities")
     for key in expected:
