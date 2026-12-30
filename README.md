@@ -8,8 +8,8 @@
   <a href="#license">License</a>
 </p>
 
-This repo provides a finite-difference time-domain (FDTD) framework using
-topology optimization (TopOpt), which was used to produce the 1D results presented
+This repo provides a 1D finite-difference time-domain (FDTD) framework using
+topology optimization (TopOpt), which was used to produce the results presented
 in our article "_Spectrally smooth broadband response via autocorrelation-constrained
 inverse design_". The project was developed in the TopOpt group at DTU as part
 of the Villum Investigator Project AMSTRAD (VIL54487).
@@ -39,29 +39,31 @@ In detail, it maximizes the reflected energy fraction,
      {\int E_{\mathrm{inc}}^2(t)\,\mathrm{d}t},
 ```
 
-and optionally includes the metric
-$\mathcal{T}_{\mathrm{AC}}$ as a constraint or penalty term in the objective,
+where $s(t)=E_{\mathrm r}(t)$ is the reflected electric field and
+$s_0(t)=E_{\mathrm{inc}}(t)$ is the incident electric field.
+
+The autocorrelation metric
 
 ```math
-\mathcal{T}_{\mathrm{AC}}[E_{\mathrm r}; E_{\mathrm{inc}}]
+\mathcal{T}_{\mathrm{AC}}[s;s_0]
 :=
-\frac{\mathcal{E}_{\mathrm{AC}}[E_{\mathrm r}]}
-     {\mathcal{E}_{\mathrm{AC}}[E_{\mathrm{inc}}]},
+\frac{\mathcal{E}_{\mathrm{AC}}[s]}
+     {\mathcal{E}_{\mathrm{AC}}[s_0]}
 ```
 
-with
+can be included as a constraint or as a penalty term in the objective.
+Here, the weighted long-lag autocorrelation energy of a signal $s(t)$ is
 
 ```math
-\mathcal{E}_{\mathrm{AC}}[E]
+\mathcal{E}_{\mathrm{AC}}[s]
 :=
 2\int_{\tau_{\min}}^{\infty}
 \left(\frac{\tau}{\tau_{\min}}\right)^2
-\left|c_E(\tau)\right|^2\,\mathrm{d}\tau,
+\left|c_s(\tau)\right|^2\,\mathrm{d}\tau,
 ```
 
-where $c_E(\tau)$ is the normalized autocorrelation function. This quantifies
-long-lag autocorrelation energy as a measure of delayed ringing and spectral
-non-uniformity.
+where $c_s(\tau)$ is the normalized autocorrelation of $s(t)$ and
+$\tau_{\min}$ is the reference delay determined from the incident pulse.
 
 <a id="installation"></a>
 
@@ -90,8 +92,8 @@ We tested these steps on Ubuntu under the Windows Subsystem for Linux (WSL).
 On Windows, run the commands in WSL because the code uses Python’s Unix-only
 [`resource` module](https://docs.python.org/3/library/resource.html) to record memory usage.
 
-To evaluate the saved results without running the solver, follow the
-[analysis instructions](analysis/README.md).
+To evaluate the saved results, including the 2D reflector data from a
+separate solver, follow the [analysis instructions](analysis/README.md).
 
 <a id="reproducibility"></a>
 
