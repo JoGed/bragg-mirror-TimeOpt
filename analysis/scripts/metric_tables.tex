@@ -36,8 +36,8 @@ Formulation & Metric & Pre & Binary & Pre & Binary & Pre & Binary & Pre & Binary
 % rows: ensemble
 \bottomrule
 \end{tabular}
-\explain{Best and worst refer to the same seeds in each pair of columns, selected by the binarized $\etaR$.
-For the AC constraint, seed 79 maximizes $\etaR$ before binarization and seed 65 after binarization.
+\explain{We rank the designs by the binarized $\etaR$ and report both states of the selected designs.
+For the AC constraint, both best columns use seed 65. Ranking by the continuous values gives seed 79.
 Means and medians are taken separately for each quantity.}
 \gap
 \begin{minipage}[t]{0.54\linewidth}\centering
@@ -94,9 +94,9 @@ $a_1$ (rad/$\mu$m) & $a_2$ (rad/$\mu$m) & Duty cycle & Phase (rad)\\
 % rows: fit
 \bottomrule
 \end{tabular}
-\explain{Both optimizations start from the same grating previously optimized for $\etaR$. The reconstruction is fitted on the 10~nm grid. All three binary designs are evaluated at 2.5~nm with 6,400,000 time steps.}
+\explain{The two optimizations in Fig.~6 start from the same grating previously optimized for $\etaR$. The reconstruction is fitted on the 10~nm grid. All three binary designs are evaluated at 2.5~nm with 6,400,000 time steps.}
 \end{minipage}
-\par\medskip\explain{Each run in Table~S4 ends after 2,000 iterations. For $\alpha\geq0.2$, the last iterates oscillate and the terminal values can depend on rounding.}
+\par\medskip\explain{The weight sweep uses 2,000 MMA updates per run. At $\alpha=0$, the values round to those for seed 84 in Fig.~4 after 460 updates. For $\alpha\geq0.2$, the last iterates oscillate and the terminal values can depend on rounding.}
 \gap
 \metriccaption{Medians before binarization for the two ensembles in Fig.~4.}
 \begin{tabular}{@{}lrrrrr@{}}
@@ -167,7 +167,7 @@ Formulation & Time (s)\\
 \end{tabular}
 \explain{All runs use 460 MMA updates. The run without an AC term omits AC diagnostics. Times depend on the hardware and implementation.}
 \gap
-\metriccaption{Gradient check, seed 84.}
+\metriccaption{Gradient check, seed~84.}
 \begin{tabular}{@{}lr@{}}
 \toprule
 Metric & Relative $L_2$ error\\
@@ -175,6 +175,6 @@ Metric & Relative $L_2$ error\\
 % rows: gradient
 \bottomrule
 \end{tabular}
-\explain{For all 360 components, the one-sided step is $+0.001$ at zero density and $-0.001$ at unit density.}
+\explain{For the 360 cells of the binarized AC-constrained grating, the one-sided step is $+0.001$ at zero density and $-0.001$ at unit density.}
 \end{minipage}
 \end{document}

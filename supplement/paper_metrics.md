@@ -6,7 +6,7 @@ The 1D spectra use the half-maximum interval of the incident power spectrum unle
 
 ## Ensemble statistics (Fig. 4)
 
-| Formulation | Metric | Mean pre | Mean binary | Median pre | Median binary | Best pre | Best binary | Worst pre | Worst binary |
+| Formulation | Metric | Mean (pre) | Mean (binary) | Median (pre) | Median (binary) | Best (pre) | Best (binary) | Worst (pre) | Worst (binary) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | $\max\eta_{\mathrm r}$ | $\eta_{\mathrm r}$ | 0.8070 | 0.8071 | 0.8096 | 0.8097 | 0.8153 | 0.8153 | 0.7755 | 0.7755 |
 | $\max\eta_{\mathrm r}$ | $\mathcal T_{\mathrm{AC}}$ | 2.2355 | 2.2340 | 1.8537 | 1.8535 | 1.3712 | 1.3711 | 8.6283 | 8.6162 |
@@ -15,7 +15,7 @@ The 1D spectra use the half-maximum interval of the incident power spectrum unle
 | AC constraint | $\mathcal T_{\mathrm{AC}}$ | 1.0000 | 1.0001 | 1.0000 | 0.9996 | 1.0000 | 1.0187 | 1.0000 | 1.0090 |
 | AC constraint | $M_{\mathrm{nd}}$ (%) | 0.4136 | 0.0000 | 0.3000 | 0.0000 | 0.4793 | 0.0000 | 0.6914 | 0.0000 |
 
-Pre and binary denote the designs before and after binarization at 0.5. Best and worst refer to the same seeds in both states, selected by the binarized reflected energy fraction. For the AC constraint the best seed is 65 after binarization and 79 before binarization. Means and medians are taken separately for each quantity.
+Pre and binary denote the designs before and after binarization at 0.5. We rank the designs by the binarized reflected energy fraction and report both states of the selected designs. For the AC constraint, both best columns use seed 65. Ranking by the continuous values gives seed 79. Means and medians are taken separately for each quantity.
 
 ## Paired absolute changes on binarization
 
@@ -46,7 +46,7 @@ Pre and binary denote the designs before and after binarization at 0.5. Best and
 | 0.8 | 0.5266 | 0.1398 | 39.4982 |
 | 1 | 0.3728 | 0.1396 | 52.3018 |
 
-Each optimization ends after 2,000 iterations. For $\alpha\geq 0.2$, the last iterates oscillate and the terminal values can depend on rounding.
+The weight sweep uses 2,000 MMA updates per run. At zero weight, the values round to those for seed 84 in Fig. 4 after 460 updates. For $\alpha\geq 0.2$, the last iterates oscillate and the terminal values can depend on rounding.
 
 ## Binarized long grating, seed 84 (Fig. 6)
 
@@ -56,7 +56,7 @@ Each optimization ends after 2,000 iterations. For $\alpha\geq 0.2$, the last it
 | AC penalty | 0.9761 | 1.0599 | 0.9442 | 0.0000 | 0.0090 |
 | $G(x)$ reconstruction | 0.9711 | 1.0390 | 0.8502 | 0.0000 | 0.0965 |
 
-Both optimizations start from the same grating previously optimized for reflected energy. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.
+The two designs in Fig. 6 start from the same grating previously optimized for reflected energy. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.
 
 ## Linear fit on the 10 nm grid
 
@@ -138,7 +138,7 @@ The same binarized grating optimized for reflected energy is evaluated over the 
 
 All three methods use 460 MMA updates. The run without an AC term omits AC diagnostics. The times depend on the hardware and implementation.
 
-## Gradient check, seed 84
+## Gradient check of the binarized AC-constrained grating, seed 84
 
 | Metric | Relative $L_2$ error |
 | --- | --- |
