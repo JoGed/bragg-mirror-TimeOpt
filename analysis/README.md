@@ -15,7 +15,9 @@ in `output/paper/metrics/`. To typeset the tables, run
 `tectonic ../output/paper/metrics/paper_metrics.tex`.
 
 For the comparison before binarization, select `variant=pre_threshold`
-and `band=measured_fwhm` in `all-outcomes.csv`. The label `park` denotes
+and `band=measured_fwhm` in
+`$DATA/bragg-gratings/comparison/summary/report/all-outcomes.csv`.
+The label `park` denotes
 adaptive spectral weighting. Frequencies are in Hz for the gratings and
 $fa/c_0$ for the 2D reflector.
 
@@ -26,4 +28,4 @@ Liberation Serif. In WSL, set `export AC_FONT_DIR=/mnt/c/Windows/Fonts` if neede
 
 **ZIP SHA-256**
 
-`c062f139871fc5578845d9f31e94a09c5890f16f716274a30c4e1a49d930c448`
+`6e297a1488af7b2efbfd8a70d7b74ded69fed3f8e9cf7d08c2969b33b75ff9c3`

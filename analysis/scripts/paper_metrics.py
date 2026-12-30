@@ -477,12 +477,13 @@ def write_tables(rows, out):
         return value.replace("%", r"\%").replace("µ", r"$\mu$")
 
     tex = Path(__file__).with_name("metric_tables.tex").read_text(encoding="utf-8")
+    repo = "https://github.com/JoGed/bragg-mirror-TimeOpt/blob/main"
     md = [
         "# Scalar results",
         "",
         (
-            "[PDF](paper_metrics.pdf) · [Summary](paper_metrics.csv) · [Individual runs](run_metrics.csv) "
-            "· [Calculation](../analysis/README.md)"
+            f"[PDF]({repo}/supplement/paper_metrics.pdf) · [Summary](paper_metrics.csv) "
+            f"· [Individual runs](run_metrics.csv) · [Calculation]({repo}/analysis/README.md)"
         ),
         "",
     ]

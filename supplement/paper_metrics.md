@@ -1,6 +1,6 @@
 # Scalar results
 
-[PDF](paper_metrics.pdf) · [Summary](paper_metrics.csv) · [Individual runs](run_metrics.csv) · [Calculation](../analysis/README.md)
+[PDF](https://github.com/JoGed/bragg-mirror-TimeOpt/blob/main/supplement/paper_metrics.pdf) · [Summary](paper_metrics.csv) · [Individual runs](run_metrics.csv) · [Calculation](https://github.com/JoGed/bragg-mirror-TimeOpt/blob/main/analysis/README.md)
 
 ## Two 100-start ensembles before and after binarization at 0.5 (Fig. 4)
 
