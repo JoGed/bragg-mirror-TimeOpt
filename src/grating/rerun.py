@@ -178,9 +178,17 @@ def evaluate_reconstructed_design(
     t_steps: int | None = None,
     resample_method: str = "nearest",
     phase_samples: int = 2048,
+    fit_grid: str = "target",
     reuse_parent_rerun: bool = False,
 ) -> dict[str, str]:
     """Rerun, geometrically reconstruct, evaluate, and compare one design."""
+    if fit_grid not in {"source", "target"}:
+        raise ValueError("Choose source or target for the fit grid.")
+    if fit_grid == "source":
+        if variant != VARIANT_THRESHOLDED or resample_method != "nearest":
+            raise ValueError("A source-grid fit requires the binary parent and nearest-neighbor resampling.")
+        if reuse_parent_rerun:
+            raise ValueError("Use a fresh parent evaluation for the source-grid fit.")
     source_run_dir = Path(source_run_dir)
     dx_tag = f"{target_dx * 1e9:g}".replace(".", "p")
     parent_dir = (
@@ -202,11 +210,22 @@ def evaluate_reconstructed_design(
             t_steps=t_steps,
             resample_method=resample_method,
         )
-    reconstructed_npz = analyze_run(
-        parent_dir,
-        parent_dir / "analysis" / "g_fit",
-        phase_samples=phase_samples,
-    )
+    fit_dir = parent_dir / "analysis" / "g_fit"
+    if fit_grid == "source":
+        # The phase search minimizes pixel mismatch. Refining first would
+        # change the objective of that search and the fabricated geometry.
+        original_fit = analyze_run(source_run_dir, fit_dir, phase_samples=phase_samples)
+        target_config = load_config_from_run_dir(parent_dir)
+        with np.load(original_fit, allow_pickle=False) as data:
+            fixed_fit = resample_density(data["density"], region_length(target_config), method="nearest")
+        reconstructed_npz = write_imported_density_npz(
+            target_config,
+            fit_dir / "evaluation",
+            fixed_fit,
+            provenance={"fit_grid": "source", "source_fit": str(original_fit), "resample_method": "nearest"},
+        )
+    else:
+        reconstructed_npz = analyze_run(parent_dir, fit_dir, phase_samples=phase_samples)
     comparison = run_reconstructed_design_reference(parent_dir, reconstructed_npz, reconstructed_dir)
     return {
         "parent_rerun_dir": str(parent_dir),

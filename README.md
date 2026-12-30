@@ -1,17 +1,19 @@
 # Grating-TimeOpt
 
 This repo provides a finite-difference time-domain (FDTD) framework using
-topology optimization (TopOpt), which was used to produce the results presented
+topology optimization (TopOpt), which was used to produce the 1D results presented
 in our article "_Spectrally smooth broadband response via autocorrelation-constrained
 inverse design_". The project was developed in the TopOpt group at DTU as part
 of the Villum Investigator Project AMSTRAD (VIL54487).
 
-## What it does:
+## What it does
 
 The tool optimizes 1D dielectric Bragg mirrors for broadband reflection using
 the time-domain adjoint method. It maximizes reflected energy and can penalize
 delayed ringing through an autocorrelation-based metric, which serves as a way
-of smoothing the broadband response.
+of smoothing the broadband response. The code also includes a penalty on
+the frequency derivative of the reflectance and an adaptive spectral weighting
+strategy inspired by [Park et al.](https://doi.org/10.1016/j.isci.2025.112739).
 
 <p align="center">
   <img src="supplement/propagation.gif" width="600" alt="Field propagation and reflectance of the best design">
@@ -64,19 +66,20 @@ uv sync --frozen
 ## Reproducibility
 
 Commands for reproducing and checking the results are provided in
-[`REPRODUCING.md`](REPRODUCING.md). The checked scalar results and the values from every contributing run are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
+[`REPRODUCING.md`](REPRODUCING.md). The scalar results for the original
+grating examples are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
 and the accompanying CSV files.
 
 The canonical simulation and optimization results can be downloaded from
-[Zenodo](https://doi.org/10.5281/zenodo.21808739).
+[Zenodo](https://doi.org/10.5281/zenodo.21808738).
 
 ## Citation
-Paper: **[To-be-added]**:
 
+J. Gedeon, R. E. Christiansen and O. Sigmund, “Spectrally smooth broadband
+response via autocorrelation-constrained inverse design.”
 
 
 ## License
 
 The code is distributed under the **GNU General Public License v3.0 only**, the
-same license declared by the required `mmapy` optimizer; see
-[`LICENSE`](LICENSE).
+same license declared by the required `mmapy` optimizer. See [`LICENSE`](LICENSE).

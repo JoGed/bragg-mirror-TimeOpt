@@ -45,6 +45,11 @@ def source_parameters(source: SourceConfig, dt: float) -> SourceParameters:
     df_fwhm = source.fwhm_fraction * f0
     bandwidth_half = max(0.5 * df_fwhm, 1e12)
     t_half_support = source.lobes / (2.0 * bandwidth_half)
+    if source.waveform == "gaussian":
+        # fwhm_fraction denotes the *power* FWHM. Truncate the field envelope
+        # at six temporal standard deviations and use identical E/H sampling.
+        sigma_t = np.sqrt(np.log(2.0)) / (np.pi * df_fwhm)
+        t_half_support = 6.0 * sigma_t
     t0 = max(source.delay, t_half_support + 5.0 * dt)
     f_half_lo = max(f0 - 0.5 * df_fwhm, 1e-30)
     f_half_hi = f0 + 0.5 * df_fwhm
@@ -70,12 +75,14 @@ def _waveform_cached(
     dt: float,
     t_steps: int,
     half_step: bool,
+    waveform: str = "hann_sinc",
 ) -> tuple[np.ndarray, np.ndarray]:
     source = SourceConfig(
         center_wavelength=center_wavelength,
         fwhm_fraction=fwhm_fraction,
         lobes=lobes,
         delay=delay,
+        waveform=waveform,
     )
     params = source_parameters(source, dt)
     t = (np.arange(t_steps, dtype=np.float64) + 0.5) * dt if half_step else np.arange(t_steps, dtype=np.float64) * dt
@@ -84,10 +91,14 @@ def _waveform_cached(
     active = np.abs(tau) <= params.t_half_support
     if np.any(active):
         tau_active = tau[active]
-        window = 0.5 * (1.0 + np.cos(np.pi * tau_active / params.t_half_support))
-        envelope = np.sinc(2.0 * params.bandwidth_half * tau_active)
         carrier = np.cos(2.0 * np.pi * params.f0 * tau_active)
-        signal[active] = envelope * window * carrier
+        if waveform == "gaussian":
+            sigma_t = params.t_half_support / 6.0
+            signal[active] = np.exp(-0.5 * (tau_active / sigma_t) ** 2) * carrier
+        else:
+            window = 0.5 * (1.0 + np.cos(np.pi * tau_active / params.t_half_support))
+            envelope = np.sinc(2.0 * params.bandwidth_half * tau_active)
+            signal[active] = envelope * window * carrier
     return t, signal
 
 
@@ -102,6 +113,7 @@ def build_source_waveform(config: RunConfig, half_step: bool = False) -> tuple[n
         float(dt),
         int(config.grid.t_steps),
         bool(half_step),
+        config.source.waveform,
     )
 
 

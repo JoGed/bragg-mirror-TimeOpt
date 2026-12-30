@@ -9,6 +9,12 @@ import numpy as np
 from grating.config import RunConfig
 from grating.fdtd import FDTDResult
 from grating.objectives import require_reflected
+from grating.telemetry import profiled
+
+
+def autocorrelation_requested(config: RunConfig) -> bool:
+    """Whether AC is enabled or requested for diagnostic reporting."""
+    return config.autocorrelation.enabled or config.autocorrelation.diagnostics
 
 
 @dataclass(frozen=True)
@@ -114,6 +120,7 @@ def resolve_tau_min(config: RunConfig, reference_window: np.ndarray, dt: float) 
     return float(np.max(lags[positive])) * dt if np.any(positive) else 0.0
 
 
+@profiled("metric_ac")
 def compute_autocorrelation_terms(
     config: RunConfig,
     result: FDTDResult,

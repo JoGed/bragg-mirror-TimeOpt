@@ -13,7 +13,7 @@ import numpy as np
 
 from grating.artifacts import VARIANT_PRE_THRESHOLD, VARIANT_THRESHOLDED, variant_dir
 from grating.config import RunConfig
-from grating.constraints import compute_autocorrelation_terms
+from grating.constraints import autocorrelation_requested, compute_autocorrelation_terms
 from grating.design import initialize_density, region_length
 from grating.fdtd import FDTDResult, run_empty_reference, run_fdtd
 from grating.filtering import build_density_filter_matrix, physical_density_from_raw
@@ -50,6 +50,8 @@ def _objective_description(config: RunConfig) -> str:
 
 def _autocorrelation_description(config: RunConfig) -> str:
     """Describe how T_AC participates in the configured run."""
+    if not autocorrelation_requested(config):
+        return "disabled, including diagnostic evaluation"
     uses_penalty = config.objective.mode == "eta_r_t_ac_penalty"
     uses_constraint = config.autocorrelation.constraint
     if uses_penalty and uses_constraint:
@@ -63,7 +65,7 @@ def _autocorrelation_description(config: RunConfig) -> str:
     return f"{role}, p=2, full simulation trace"
 
 
-def print_run_setup(config: RunConfig, output_dir: Path, run_kind: str) -> None:
+def print_run_setup(config: RunConfig, output_dir: Path, run_kind: str, objective_label=None) -> None:
     """Print the main physical and numerical settings before a run."""
     dt = time_step(config.grid)
     rows = [
@@ -76,7 +78,7 @@ def print_run_setup(config: RunConfig, output_dir: Path, run_kind: str) -> None:
             f"{config.geometry.slab_i0}:{config.geometry.slab_i1} "
             f"({region_length(config) * config.grid.dx * 1e6:.3f} um)",
         ),
-        ("objective", _objective_description(config)),
+        ("objective", objective_label or _objective_description(config)),
         (
             "autocorrelation",
             _autocorrelation_description(config),
@@ -111,7 +113,8 @@ def print_final_summary(summary: dict[str, Any], run_kind: str) -> None:
     metrics = selected["metrics"]
     print(
         f"{run_kind}: objective={metrics['objective']:.6g}, eta_r={metrics['eta_r']:.6g}, "
-        f"eta_t={metrics['eta_t']:.6g}, T_AC={metrics['T_AC']:.6g}, "
+        f"eta_t={metrics['eta_t']:.6g}, "
+        f"T_AC={'disabled' if metrics['T_AC'] is None else format(metrics['T_AC'], '.6g')}, "
         f"M_nd={metrics['M_nd_percent']:.6g}%"
     )
 
@@ -142,7 +145,8 @@ def _evaluate(
     terms=None,
     ac_terms=None,
 ) -> dict[str, Any]:
-    ac_terms = ac_terms or compute_autocorrelation_terms(config, result, reference, compute_gradient=False)
+    if ac_terms is None and autocorrelation_requested(config):
+        ac_terms = compute_autocorrelation_terms(config, result, reference, compute_gradient=False)
     penalty = (
         config.autocorrelation.penalty_alpha * ac_terms.metric
         if config.objective.mode == "eta_r_t_ac_penalty"
@@ -153,8 +157,8 @@ def _evaluate(
         result,
         reference,
         t_ac_penalty=penalty,
-        t_ac=ac_terms.metric,
-        t_ac_constraint=ac_terms.constraint_value,
+        t_ac=None if ac_terms is None else ac_terms.metric,
+        t_ac_constraint=None if ac_terms is None else ac_terms.constraint_value,
     )
     fractions = energy_fractions(result, reference)
     incident = signal_spectrum(reference.inc_monitor, reference.dt)
@@ -167,9 +171,9 @@ def _evaluate(
             "eta_r": terms.eta_r,
             "eta_t": terms.eta_t,
             "eta_r_plus_eta_t": terms.eta_sum,
-            "T_AC": ac_terms.metric,
-            "T_AC_bound": ac_terms.bound,
-            "T_AC_constraint": ac_terms.constraint_value,
+            "T_AC": None if ac_terms is None else ac_terms.metric,
+            "T_AC_bound": None if ac_terms is None else ac_terms.bound,
+            "T_AC_constraint": None if ac_terms is None else ac_terms.constraint_value,
             "T_AC_penalty": penalty,
             "M_nd_percent": non_discreteness(density),
         },
@@ -179,7 +183,9 @@ def _evaluate(
             "transmitted": fractions["trans_energy"],
         },
         "band_limited_spectral_metrics": spectral,
-        "autocorrelation": {
+        "autocorrelation": None
+        if ac_terms is None
+        else {
             "tau_min_fs": ac_terms.lag_min_s * 1e15,
             "power": 2,
             "source_tail_norm": ac_terms.source_tail_norm,
@@ -204,18 +210,20 @@ def _write_variant(
     output_dir.mkdir(parents=True, exist_ok=True)
     rho = np.asarray(density, dtype=np.float64)
     result = result or run_fdtd(config, density=rho, reference_refl_monitor=reference.refl_monitor)
-    ac_terms = ac_terms or compute_autocorrelation_terms(config, result, reference, compute_gradient=False)
+    if ac_terms is None and autocorrelation_requested(config):
+        ac_terms = compute_autocorrelation_terms(config, result, reference, compute_gradient=False)
     plot_setup(config, output_dir, rho, name="setup", density_label=density_role)
     plot_reflectance_time(config, output_dir, result, reference)
     plot_reflectance_frequency(config, output_dir, result, reference)
     if config.outputs.save_plot_data:
         x_nm = (np.arange(rho.size, dtype=np.float64) + 0.5) * config.grid.dx * 1e9
         np.savez_compressed(output_dir / "density.npz", density=rho, x_nm=x_nm, variant=np.asarray(variant))
-        save_plot_data(
-            output_dir / "autocorrelation_terms.npz",
-            {"plot_kind": "autocorrelation_terms", "variant": variant},
-            autocorrelation_plot_arrays(ac_terms),
-        )
+        if ac_terms is not None:
+            save_plot_data(
+                output_dir / "autocorrelation_terms.npz",
+                {"plot_kind": "autocorrelation_terms", "variant": variant},
+                autocorrelation_plot_arrays(ac_terms),
+            )
     return _evaluate(config, result, reference, rho, density_role, terms=terms, ac_terms=ac_terms)
 
 
@@ -252,17 +260,21 @@ def run_reference(config: RunConfig) -> dict[str, Any]:
     return summary
 
 
-def run_optimization(config: RunConfig, verbose: bool = True) -> dict[str, Any]:
+def run_optimization(
+    config: RunConfig, verbose: bool = True, *, evaluator_factory=None, endpoint_metrics=None, objective_label=None
+) -> dict[str, Any]:
     """Run mmapy MMA optimization and evaluate the requested terminal variants."""
     output_dir = ensure_output_dir(config)
-    print_run_setup(config, output_dir, "optimization")
+    print_run_setup(config, output_dir, "optimization", objective_label)
     reference = run_empty_reference(config)
     density0 = initialize_density(config)
     plot_source_diagnostics(config, output_dir)
     filter_matrix = build_density_filter_matrix(len(density0), config.optimizer.density_filter_radius_cells)
     initial_physical = physical_density_from_raw(density0, filter_matrix)
     plot_setup(config, output_dir, initial_physical, name="setup_initial", density_label="initial physical density")
-    result: OptimizationResult = optimize_density(config, density0, reference, verbose=verbose)
+    result: OptimizationResult = optimize_density(
+        config, density0, reference, verbose=verbose, evaluator_factory=evaluator_factory
+    )
 
     pre_forward, pre_terms, _, pre_ac, _ = evaluate_density(
         config, result.pre_threshold_density, reference, compute_gradient=False
@@ -295,6 +307,14 @@ def run_optimization(config: RunConfig, verbose: bool = True) -> dict[str, Any]:
             terms=result.thresholded_terms,
             ac_terms=result.thresholded_autocorrelation,
         )
+    if endpoint_metrics is not None:
+        for variant, forward in (
+            (VARIANT_PRE_THRESHOLD, pre_forward),
+            (VARIANT_THRESHOLDED, result.thresholded_forward),
+        ):
+            if variant in evaluations:
+                metrics = evaluations[variant]["metrics"]
+                metrics.update(endpoint_metrics(forward, reference, metrics))
     plot_optimization_history(
         config,
         output_dir,
@@ -314,6 +334,9 @@ def run_optimization(config: RunConfig, verbose: bool = True) -> dict[str, Any]:
             "pre_threshold_objective": pre_terms.objective,
         },
     }
+    if endpoint_metrics is not None:
+        for variant, record in evaluations.items():
+            summary["convergence"][f"{variant}_objective"] = record["metrics"]["objective"]
     _write_metadata(config, output_dir)
     write_json(output_dir / "summary.json", summary)
     print_final_summary(summary, "optimization")

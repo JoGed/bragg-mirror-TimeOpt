@@ -1,0 +1,64 @@
+# Selected long-grating continuation. Supply --initial-density from the revision dataset.
+autocorrelation:
+  bound: 1.0
+  constraint: false
+  enabled: true
+  eps: 1.0e-30
+  lag_threshold: 0.01
+  penalty_alpha: 0.01
+  tau_min: null
+  tau_min_fs: null
+design:
+  imported_npz: supply-the-dataset-initial-density-with-the-command-line-option.npz
+  kind: imported
+  random_high: 1.0
+  random_low: 0.0
+  random_seed: 84
+  value: 0.5
+geometry:
+  inc_mon_pos: 200
+  refl_mon_pos: 80
+  slab_i0: 300
+  slab_i1: 2020
+  src_pos: 140
+  trans_mon_pos: 2120
+grid:
+  cfl: 0.95
+  dx: 1.0e-08
+  n: 2402
+  store_every: 0
+  t_steps: 800000
+materials:
+  eps_background: 1.0
+  eps_design: 1.5
+objective:
+  mode: eta_r_t_ac_penalty
+optimizer:
+  density_filter_radius_cells: 2.0
+  do_fd_check: true
+  fd_check_every_eval: false
+  fd_check_final: true
+  fd_h: 0.001
+  maxeval: 250
+  move_limit: 0.1
+  polish_maxeval: 400
+  polish_start_from_filtered_physical: true
+outputs:
+  evaluate_thresholded: true
+  output_dir: output/tap-long-penalty
+  plot_density: false
+  plot_format: png
+  plot_optimization_history: true
+  plot_reflectance_frequency: true
+  plot_reflectance_time: true
+  plot_source: true
+  save_metrics_csv: true
+  save_plot_data: true
+  save_plots: true
+run_type: optimization
+source:
+  center_wavelength: 1.0e-06
+  delay: 5.749930220810704e-14
+  fwhm_fraction: 0.35
+  lobes: 6
+  waveform: hann_sinc

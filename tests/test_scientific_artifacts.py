@@ -17,8 +17,6 @@ from grating.visualize import compute_power_plot_ranges
 
 pytestmark = pytest.mark.simulation
 
-OUTPUT = Path("tests/output")
-
 
 def _config() -> RunConfig:
     config = load_config("configs/reference_periodic.yaml")
@@ -83,6 +81,7 @@ def _transfer_matrix_reflectance(
 
 
 def _save_transfer_matrix_plot(
+    validation_dir: Path,
     frequency_hz: np.ndarray,
     fdtd_reflectance: np.ndarray,
     transfer_reflectance: np.ndarray,
@@ -96,7 +95,7 @@ def _save_transfer_matrix_plot(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    output = OUTPUT / "transfer_matrix"
+    output = validation_dir / "transfer_matrix"
     output.mkdir(parents=True, exist_ok=True)
     path = output / "periodic_transfer_matrix_comparison.png"
     figure, reflectance_axis = plt.subplots(figsize=(5.0, 4.0))
@@ -171,7 +170,7 @@ def _save_transfer_matrix_plot(
     return path
 
 
-def test_periodic_grating_matches_independent_transfer_matrix() -> None:
+def test_periodic_grating_matches_independent_transfer_matrix(validation_dir) -> None:
     config = _config()
     reference = run_empty_reference(config)
     density = initialize_density(config)
@@ -217,10 +216,13 @@ def test_periodic_grating_matches_independent_transfer_matrix() -> None:
     for target, expected in zip(targets, target_transfer, strict=True):
         if frequency[0] <= target <= frequency[-1]:
             assert float(np.interp(target, frequency, fdtd)) == pytest.approx(float(expected), abs=1e-2)
-    assert _save_transfer_matrix_plot(frequency, fdtd, transfer, incident, targets, target_transfer, ranges).exists()
+    assert _save_transfer_matrix_plot(
+        validation_dir, frequency, fdtd, transfer, incident, targets, target_transfer, ranges
+    ).exists()
 
 
 def _save_resolution_plot(
+    validation_dir: Path,
     coarse_spectrum: dict,
     fine_spectrum: dict,
     incident: dict,
@@ -233,7 +235,7 @@ def _save_resolution_plot(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    output = OUTPUT / "resolution_rerun"
+    output = validation_dir / "resolution_rerun"
     output.mkdir(parents=True, exist_ok=True)
     path = output / "periodic_resolution_rerun_20nm_10nm_comparison.png"
     figure, reflectance_axis = plt.subplots(figsize=(5.0, 4.0))
@@ -302,7 +304,7 @@ def _save_resolution_plot(
     return path
 
 
-def test_periodic_20nm_design_is_stable_in_10nm_rerun() -> None:
+def test_periodic_20nm_design_is_stable_in_10nm_rerun(validation_dir) -> None:
     coarse = _config()
     reference_coarse = run_empty_reference(coarse)
     density_coarse = initialize_density(coarse)
@@ -334,6 +336,7 @@ def test_periodic_20nm_design_is_stable_in_10nm_rerun() -> None:
     assert float(np.sqrt(np.mean(spectral_error**2))) < 0.01
     assert float(np.max(spectral_error)) < 0.03
     assert _save_resolution_plot(
+        validation_dir,
         spectrum_coarse,
         spectrum_fine,
         incident,
@@ -343,7 +346,7 @@ def test_periodic_20nm_design_is_stable_in_10nm_rerun() -> None:
     ).exists()
 
 
-def test_empty_domain_source_and_incident_monitor_match() -> None:
+def test_empty_domain_source_and_incident_monitor_match(validation_dir) -> None:
     config = _config()
     reference = run_empty_reference(config)
     _, source_waveform = build_source_waveform(config)
@@ -392,7 +395,7 @@ def test_empty_domain_source_and_incident_monitor_match() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    output = OUTPUT / "incident_source_comparison"
+    output = validation_dir / "incident_source_comparison"
     output.mkdir(parents=True, exist_ok=True)
     path = output / "source_vs_incident_monitor.png"
     figure = plt.figure(figsize=(8.0, 4.8))

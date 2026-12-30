@@ -88,6 +88,7 @@ class SourceConfig:
     fwhm_fraction: float = 0.35
     lobes: int = 6
     delay: float = 0.0
+    waveform: str = "hann_sinc"
 
     def validate(self) -> None:
         """Validate source settings."""
@@ -99,6 +100,8 @@ class SourceConfig:
             raise ValueError("source.lobes must be at least 1.")
         if self.delay < 0.0:
             raise ValueError("source.delay must be non-negative.")
+        if self.waveform not in {"hann_sinc", "gaussian"}:
+            raise ValueError("source.waveform must be 'hann_sinc' or 'gaussian'.")
 
 
 @dataclass(frozen=True)
@@ -143,6 +146,9 @@ class AutocorrelationConfig:
     """Autocorrelation constraint and soft-penalty settings."""
 
     enabled: bool = False
+    # Preserve historical AC reporting even when AC is not optimized. Disable
+    # both this and enabled for a deliberately AC-free energy timing run.
+    diagnostics: bool = True
     constraint: bool = False
     # Bound is the MMA inequality threshold for ``metric <= bound``.  The
     # linear penalty objective uses the source-normalized metric directly and

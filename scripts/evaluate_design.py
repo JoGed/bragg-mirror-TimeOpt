@@ -32,6 +32,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     _common_arguments(reconstruct, default_dx_nm=5.0)
     reconstruct.add_argument("--reconstructed-output-dir", type=Path, default=None)
     reconstruct.add_argument("--phase-samples", type=int, default=2048)
+    reconstruct.add_argument(
+        "--fit-grid",
+        choices=("source", "target"),
+        default="target",
+        help="Fit on the binary optimization grid before refinement (source, Fig. 6) or on the rerun grid (target).",
+    )
     reconstruct.add_argument("--reuse-parent-rerun", action="store_true")
     return parser.parse_args(argv)
 
@@ -65,6 +71,7 @@ def main(argv: list[str] | None = None) -> None:
         t_steps=args.t_steps,
         resample_method=args.resample,
         phase_samples=args.phase_samples,
+        fit_grid=args.fit_grid,
         reuse_parent_rerun=args.reuse_parent_rerun,
     )
     print(f"Saved parent rerun to {result['parent_rerun_dir']}")

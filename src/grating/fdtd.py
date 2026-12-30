@@ -12,6 +12,7 @@ from grating.constants import EPS0, ETA0, MU0
 from grating.grid import saved_frame_count, spatial_axis_nm, time_step
 from grating.materials import permittivity_from_density
 from grating.source import build_source_waveform
+from grating.telemetry import profiled
 
 
 @dataclass(frozen=True)
@@ -32,12 +33,15 @@ class FDTDResult:
     slab_history: np.ndarray | None
 
 
+@profiled("forward")
 def run_fdtd(
     config: RunConfig,
     density: np.ndarray | None = None,
     reference_refl_monitor: np.ndarray | None = None,
     store_slab_history: bool = False,
     empty: bool = False,
+    *,
+    source_samples: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> FDTDResult:
     """Run the 1D FDTD simulation for a density or the empty reference."""
     n = config.grid.n
@@ -57,8 +61,15 @@ def run_fdtd(
     mur_l = mur_coefficient(float(eps_r[0]), dt, dx)
     mur_r = mur_coefficient(float(eps_r[-1]), dt, dx)
 
-    _, e_inc = build_source_waveform(config, half_step=False)
-    _, h_src = build_source_waveform(config, half_step=True)
+    if source_samples is None:
+        _, e_inc = build_source_waveform(config, half_step=False)
+        _, h_src = build_source_waveform(config, half_step=True)
+    else:
+        # Both arrays have electric-field units, at n*dt and (n+.5)*dt.
+        # The source is fixed externally throughout every objective/gradient check.
+        e_inc, h_src = [np.asarray(v, dtype=np.float64) for v in source_samples]
+        if any(v.shape != (nt,) or not np.all(np.isfinite(v)) for v in (e_inc, h_src)):
+            raise ValueError("Source samples must be finite arrays of length t_steps")
     h_inc = h_src / ETA0
 
     ey = np.zeros(n, dtype=np.float64)
@@ -116,6 +127,6 @@ def run_fdtd(
     )
 
 
-def run_empty_reference(config: RunConfig) -> FDTDResult:
+def run_empty_reference(config: RunConfig, *, source_samples=None) -> FDTDResult:
     """Run the empty-domain reference simulation."""
-    return run_fdtd(config, empty=True)
+    return run_fdtd(config, empty=True, source_samples=source_samples)

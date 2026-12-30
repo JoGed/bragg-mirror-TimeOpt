@@ -1,7 +1,9 @@
 # Scientific validation figures
 
-`uv run pytest` regenerates every figure in this directory and checks the
-underlying numerical acceptance criteria. The PNG figures and their compact
+`uv run --no-sync pytest` regenerates these figures in temporary directories
+and checks the numerical acceptance criteria. To replace the tracked references
+explicitly, use `uv run --no-sync pytest --write-validation-artifacts`.
+The PNG figures and their compact
 NPZ/JSON data artifacts are retained so that the visual evidence can be
 inspected independently. They cover:
 

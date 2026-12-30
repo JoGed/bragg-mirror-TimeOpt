@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -11,6 +11,7 @@ from grating.adjoint import autocorrelation_gradient, objective_gradient
 from grating.config import RunConfig
 from grating.constraints import (
     AutocorrelationTerms,
+    autocorrelation_requested,
     compute_autocorrelation_terms,
     linear_penalty_weight,
 )
@@ -30,6 +31,7 @@ from grating.gradients import (
 )
 from grating.materials import non_discreteness, validate_density
 from grating.objectives import ObjectiveTerms, objective_terms
+from grating.telemetry import check_deadline, measure, progress
 
 
 @dataclass(frozen=True)
@@ -112,7 +114,8 @@ def evaluate_density(
     ac_needs_gradient = compute_gradient and (
         config.objective.mode == "eta_r_t_ac_penalty" or config.autocorrelation.constraint
     )
-    ac_terms = compute_autocorrelation_terms(config, forward, reference, compute_gradient=ac_needs_gradient)
+    if autocorrelation_requested(config):
+        ac_terms = compute_autocorrelation_terms(config, forward, reference, compute_gradient=ac_needs_gradient)
     if config.objective.mode == "eta_r_t_ac_penalty":
         penalty = config.autocorrelation.penalty_alpha * ac_terms.metric
         derivative = linear_penalty_weight(config)
@@ -316,6 +319,10 @@ class _MMAStageEvaluator:
             objective_grad_raw = np.zeros_like(raw)
             constraint_grad_raw = None
 
+        # Both adjoints have consumed the trajectory. Neither the cache nor the
+        # loop's previous `data` should retain it during the next forward solve
+        # or the diagnostic finite-difference checks in record().
+        forward = replace(forward, slab_history=None)
         cache = {
             "raw_density": raw,
             "physical_density": physical,
@@ -365,6 +372,7 @@ class _MMAStageEvaluator:
         self.previous_physical_density = physical.copy()
         self.last_physical_density = physical.copy()
         self.rows.append(row)
+        progress(row, data["raw_density"], physical)
         if self.verbose:
             _print_row(row)
         return row
@@ -379,6 +387,7 @@ def _run_mmapy_stage(
     verbose: bool,
     iteration_offset: int,
     previous_physical_density: np.ndarray | None,
+    evaluator_factory=None,
 ) -> tuple[np.ndarray, list[dict[str, Any]], np.ndarray]:
     try:
         from mmapy import mmasub
@@ -387,7 +396,7 @@ def _run_mmapy_stage(
 
     raw = np.clip(np.asarray(raw_start, dtype=np.float64).ravel(), 0.0, 1.0)
     filter_matrix = build_density_filter_matrix(len(raw), stage.filter_radius_cells)
-    evaluator = _MMAStageEvaluator(
+    evaluator = (evaluator_factory or _MMAStageEvaluator)(
         config,
         reference,
         filter_matrix,
@@ -414,6 +423,7 @@ def _run_mmapy_stage(
     physical = previous_physical_density
 
     for local_iter in range(1, int(stage.maxeval) + 1):
+        check_deadline()
         data = evaluator.evaluate(xval.ravel(), compute_gradient=True)
         evaluator.record(xval.ravel(), data)
         terms: ObjectiveTerms = data["terms"]
@@ -428,27 +438,30 @@ def _run_mmapy_stage(
         else:
             fval = np.array([[-1.0]], dtype=np.float64)
             dfdx = np.zeros((m, n), dtype=np.float64)
-        xmma, *_rest, low, upp = mmasub(
-            m,
-            n,
-            local_iter,
-            xval,
-            xmin,
-            xmax,
-            xold1,
-            xold2,
-            f0val,
-            df0dx,
-            fval,
-            dfdx,
-            low,
-            upp,
-            a0,
-            a,
-            c,
-            d,
-            move=move,
-        )
+        with measure("optimizer"):
+            xmma, *_rest, low, upp = mmasub(
+                m,
+                n,
+                local_iter,
+                xval,
+                xmin,
+                xmax,
+                xold1,
+                xold2,
+                f0val,
+                df0dx,
+                fval,
+                dfdx,
+                low,
+                upp,
+                a0,
+                a,
+                c,
+                d,
+                move=move,
+            )
+        if evaluator_factory is not None:
+            evaluator.record_optimizer_state(xval, xmma, low, upp)
         xold2 = xold1.copy()
         xold1 = xval.copy()
         xval = np.clip(np.asarray(xmma, dtype=np.float64).reshape(n, 1), 0.0, 1.0)
@@ -461,7 +474,12 @@ def _run_mmapy_stage(
 
 
 def optimize_density(
-    config: RunConfig, initial_density: np.ndarray, reference: FDTDResult, verbose: bool = True
+    config: RunConfig,
+    initial_density: np.ndarray,
+    reference: FDTDResult,
+    verbose: bool = True,
+    *,
+    evaluator_factory=None,
 ) -> OptimizationResult:
     """Run mmapy MMA with an optional filtered stage and unfiltered polish."""
     density0 = validate_density(config, initial_density)
@@ -482,6 +500,7 @@ def optimize_density(
         verbose=verbose,
         iteration_offset=0,
         previous_physical_density=None,
+        evaluator_factory=evaluator_factory,
     )
     rows.extend(stage_rows)
     stages = [
@@ -518,6 +537,7 @@ def optimize_density(
             verbose=verbose,
             iteration_offset=len(rows),
             previous_physical_density=stage_physical,
+            evaluator_factory=evaluator_factory,
         )
         rows.extend(polish_rows)
         stages.append(

@@ -63,17 +63,22 @@ def write_yaml(path: Path, payload: dict[str, Any]) -> None:
 
 
 def git_metadata() -> dict[str, Any]:
-    """Return the source commit and whether uncommitted changes were present."""
+    """Identify the solver checkout, leaving both fields unknown for a source archive."""
     result: dict[str, Any] = {"commit": None, "working_tree_modified": None}
+    root = Path(__file__).resolve().parents[2]
+    if not (root / ".git").exists():
+        return result
     try:
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"],
+            cwd=root,
             check=True,
             capture_output=True,
             text=True,
         )
         status = subprocess.run(
             ["git", "status", "--short"],
+            cwd=root,
             check=True,
             capture_output=True,
             text=True,

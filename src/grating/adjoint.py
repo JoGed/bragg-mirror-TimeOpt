@@ -9,8 +9,10 @@ from grating.constants import EPS0, MU0
 from grating.fdtd import FDTDResult
 from grating.grid import time_step
 from grating.objectives import require_reflected
+from grating.telemetry import profiled
 
 
+@profiled("adjoint")
 def gradient_from_monitor_derivatives(
     config: RunConfig,
     forward: FDTDResult,
@@ -56,7 +58,9 @@ def gradient_from_monitor_derivatives(
     else:
         d_trans = np.asarray(d_objective_d_trans, dtype=np.float64).ravel()
 
-    slab_history = np.asarray(forward.slab_history, dtype=np.float64)
+    # Keep the float32 trajectory in its original storage. Converting the entire
+    # long-grating history doubles its element size while retaining the original.
+    slab_history = np.asarray(forward.slab_history)
     nt_eff = min(len(d_refl), len(d_trans), len(slab_history))
     d_refl = d_refl[:nt_eff]
     d_trans = d_trans[:nt_eff]
@@ -84,7 +88,9 @@ def gradient_from_monitor_derivatives(
         ey_adj[0] = ey_prev[1] + mur_l * (ey_adj[1] - ey_prev[0])
         ey_adj[-1] = ey_prev[-2] + mur_r * (ey_adj[-2] - ey_prev[-1])
         ey_adj_local = ey_adj[i0:i1]
-        ey_forward_rev = slab_history[rev_idx]
+        # Explicit float64 conversion preserves the arithmetic of the former
+        # full-history cast (including NumPy's scalar-promotion semantics).
+        ey_forward_rev = np.asarray(slab_history[rev_idx], dtype=np.float64)
         grad -= grad_prefac * ey_forward_rev * (ey_adj_local - ey_adj_prev_local)
         ey_adj_prev_local[:] = ey_adj_local
     return grad

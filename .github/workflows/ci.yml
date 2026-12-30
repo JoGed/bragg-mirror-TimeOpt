@@ -1,12 +1,20 @@
 name: CI
 
 on:
-  push:
+  workflow_dispatch:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,11 +22,22 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: |
-          python -m pip install uv==0.10.7
+          python -m pip install uv==0.12.22
           uv sync --extra dev --frozen
       - name: Ruff
         run: |
-          uv run ruff check .
-          uv run ruff format --check .
-      - name: Tests
-        run: uv run pytest
+          uv run --no-sync ruff check src scripts tests
+          uv run --no-sync ruff format --check src scripts tests
+      - name: Check configuration, geometry, statistics and 1D replay without FDTD runs
+        run: |
+          uv run --no-sync pytest tests/test_config_design_source.py tests/test_local_period_reconstruction.py \
+            tests/test_mma_filter.py tests/test_statistics_script.py tests/test_revision_replay.py
+          git diff --exit-code
+      - name: Check analysis scripts
+        working-directory: analysis
+        run: |
+          uv sync --frozen --python 3.12
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync python reproduce.py --help
+          uv run --no-sync python verify_results.py --help

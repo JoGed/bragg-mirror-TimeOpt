@@ -18,8 +18,6 @@ from grating.visualize import compute_power_plot_ranges, plot_reconstruction_ref
 
 pytestmark = pytest.mark.simulation
 
-OUTPUT = Path("tests/output/local_period_reconstruction")
-
 
 @dataclass(frozen=True)
 class _ReconstructionCase:
@@ -138,15 +136,15 @@ def _linear_g_case(config: RunConfig) -> _ReconstructionCase:
     )
 
 
-def _save_fit_diagnostics(case: _ReconstructionCase) -> Path:
+def _save_fit_diagnostics(case: _ReconstructionCase, output: Path) -> Path:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     suffix = "fitG" if case.fit_quantity == "G" else "fitPeriod"
-    path = OUTPUT / f"{case.name}_local_period_{suffix}.png"
+    path = output / f"{case.name}_local_period_{suffix}.png"
     x_um = case.x_nm * 1e-3
     sample_x_um = case.local_x_nm * 1e-3
     figure, axes = plt.subplots(4, 1, figsize=(7.2, 7.5), sharex=True, constrained_layout=True)
@@ -182,7 +180,7 @@ def _save_fit_diagnostics(case: _ReconstructionCase) -> Path:
 
 
 @pytest.mark.parametrize("case_name", ["chirped_lambda", "chirped_g"])
-def test_analytical_chirp_fit_reconstruction_preserves_reflectance(case_name: str) -> None:
+def test_analytical_chirp_fit_reconstruction_preserves_reflectance(case_name: str, validation_dir: Path) -> None:
     config = _config()
     case = _linear_g_case(config) if case_name == "chirped_g" else _linear_period_case(config)
     n_eff = 0.5 * (np.sqrt(config.materials.eps_background) + np.sqrt(config.materials.eps_design))
@@ -234,8 +232,9 @@ def test_analytical_chirp_fit_reconstruction_preserves_reflectance(case_name: st
     assert mean_difference < 0.01
     assert rmse < 0.03
 
-    fit_plot = _save_fit_diagnostics(case)
-    comparison_plot = OUTPUT / f"{case.name}_reconstruction_reflectance.png"
+    output = validation_dir / "local_period_reconstruction"
+    fit_plot = _save_fit_diagnostics(case, output)
+    comparison_plot = output / f"{case.name}_reconstruction_reflectance.png"
     plot_reconstruction_reflectance_comparison(
         comparison_plot,
         x_nm=case.x_nm,
@@ -267,11 +266,11 @@ def test_analytical_chirp_fit_reconstruction_preserves_reflectance(case_name: st
         "band_mean_reflectance_absolute_difference": float(mean_difference),
         "band_reflectance_rmse": rmse,
     }
-    with (OUTPUT / f"{case.name}_reconstruction_metrics.json").open("w", encoding="utf-8") as handle:
+    with (output / f"{case.name}_reconstruction_metrics.json").open("w", encoding="utf-8") as handle:
         json.dump(metrics, handle, indent=2, sort_keys=True)
         handle.write("\n")
     np.savez_compressed(
-        OUTPUT / f"{case.name}_reconstruction_data.npz",
+        output / f"{case.name}_reconstruction_data.npz",
         x_nm=case.x_nm,
         density_original=case.density,
         density_reconstructed=case.reconstructed_density,
