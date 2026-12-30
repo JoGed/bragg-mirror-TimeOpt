@@ -1,179 +1,65 @@
 # Reproducing the article results
 
-## Environment
+To evaluate the saved 1D and 2D results, follow the [analysis instructions](analysis/README.md).
 
-Download and extract the [source ZIP](https://github.com/JoGed/bragg-mirror-TimeOpt/archive/refs/heads/main.zip)
-or [clone the repository](README.md#installation). Open a terminal in the
-project folder containing `pyproject.toml` and `uv.lock` and install
-[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
-The commands below assume Linux or the Windows Subsystem for Linux (WSL).
+## Running the 1D simulations
 
-To evaluate the saved results only, proceed to
-[Simulation and optimization data](#simulation-and-optimization-data).
-To install the 1D solver with the Python version used for the additional
-optimizations, run
-
-```bash
-uv sync --frozen --python 3.14.5
-```
-
-To run the test and style checks, install the development tools as well.
-
-```bash
-uv sync --extra dev --frozen
-```
-
-Every simulation or optimization writes `run.yaml` beside its results. This
-file records the resolved numerical configuration, Python and platform
-information and, for a Git clone, the commit. If you downloaded a ZIP,
-record the revision separately.
-
-## Simulation and optimization data
-
-Download `bragg-mirror-TimeOpt-data-v2.zip` from
-[Zenodo](https://doi.org/10.5281/zenodo.21808738) and extract
-it into a separate directory. Set `DATA` to the path of this directory.
+[Download or clone the code](README.md#installation) and install `uv`.
+Run the commands below from the project folder (Linux or WSL). Set `DATA`
+to the extracted [Zenodo](https://doi.org/10.5281/zenodo.21808738) folder containing `SHA256SUMS`.
 
 ```bash
 export DATA=/absolute/path/to/extracted-data
-(cd "$DATA" && sha256sum --quiet -c SHA256SUMS)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv sync --frozen --python 3.14.5 --extra dev
 ```
 
-The results can be evaluated directly from the downloaded data without
-repeating the simulations. The analysis scripts use a separate Python
-environment.
+Use a separate output directory for each run. The settings are saved in `run.yaml`.
+
+## Reference gratings
 
 ```bash
-cd analysis
-uv sync --frozen --python 3.12
-uv run --no-sync python reproduce.py --data-dir "$DATA" --output-dir ../output/paper
-cd ..
-```
-
-The tables are written to `output/paper/`. The files in `output/paper/metrics/`
-correspond to the [metric tables](supplement/paper_metrics.pdf). See
-[`analysis/README.md`](analysis/README.md) for the individual files.
-The 2D example is evaluated from the saved fields and spectra. The FDTD
-solver in this repo is for the 1D gratings.
-
-The following commands describe how to rerun the individual examples.
-For the additional optimizations we used Python 3.14.5 and one thread per
-run (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`).
-
-## Reference simulations (periodic & linear-chirped)
-
-```bash
-uv run --no-sync python scripts/run_reference.py --config configs/reference_periodic.yaml
-uv run --no-sync python scripts/run_reference.py --config configs/reference_chirped.yaml
-uv run --no-sync python scripts/run_reference.py --config configs/reference_large_periodic.yaml
-uv run --no-sync python scripts/run_reference.py --config configs/reference_large_chirped.yaml
-```
-
-
-## 100-seed ensembles (with and without $\mathcal{T}_{\mathrm{AC}}$-constraint)
-
-```bash
-uv run --no-sync python scripts/run_statistics.py \
-  --config configs/statistics_reflection.yaml \
-  --output-root output/statistics_reflection \
-  --start-seed 0 --num-seeds 100
-
-uv run --no-sync python scripts/run_statistics.py \
-  --config configs/statistics_autocorrelation_constrained.yaml \
-  --output-root output/statistics_autocorrelation_constrained \
-  --start-seed 0 --num-seeds 100
-```
-
-## Penalty sweep
-
-Run `configs/penalty_sweep_seed84.yaml` for
-`0, 0.001, 0.01, 0.05, 0.1, 0.15, 0.2, 0.5, 0.8, 1`, assigning a distinct
-output directory to each value. For $\alpha=0.01$, run
-
-```bash
-uv run --no-sync python scripts/run_optimization.py \
-  --config configs/penalty_sweep_seed84.yaml \
-  --penalty-alpha 0.01 \
-  --output-dir output/penalty_sweep_seed84/alpha_0p01
-```
-
-Fig. 5 uses the designs before binarization. The saved data also contain
-the binarized designs. To evaluate these as well, set `evaluate_thresholded`
-to `true` in the penalty-sweep configuration.
-
-## AC penalty, reflectance-derivative penalty and adaptive spectral weighting
-
-The following example runs the five optimizations for the same initial
-density (seed 84). To reproduce the complete ensembles, repeat the commands
-for seeds 0 to 99.
-
-```bash
-for method in energy constraint penalty derivative asw; do
-  uv run --no-sync python scripts/run_revision_mma.py --method "$method" \
-    --seed 84 --output-dir "output/comparison/$method-084" || break
+for grating in periodic chirped large_periodic large_chirped; do
+  uv run --no-sync python scripts/run_reference.py --config "configs/reference_$grating.yaml" || break
 done
 ```
 
-All five runs use the same initial densities, a move limit of 0.2 and
-160 MMA iterations with density filtering followed by 300 iterations
-without filtering. The filter radius is 2.001 cells. The final MMA update
-is applied after the last entry in the iteration history. The results before
-and after binarization are stored in `result/summary.json`.
+## Short gratings (Figs. 3–5)
 
-`energy` maximizes the reflected energy fraction $\eta_{\mathrm r}$.
-`constraint` adds the constraint $\mathcal T_{\mathrm{AC}}\leq 1$ before
-binarization. The two penalty formulations maximize
-$(1-\alpha)\eta_{\mathrm r}-\alpha\mathcal T_{\mathrm{AC}}$ with
-$\alpha=0.01$ and $\eta_{\mathrm r}-\kappa D_R$ with
-$\kappa=0.07376433445515625$, respectively.
-
-For the derivative penalty we used the initial densities for seeds 29, 92
-and 95. The median initial $D_R$ was 0.040670061245164466. To repeat the
-calibration, divide each of `0.0001, 0.0003, 0.001, 0.003, 0.01` by this
-median and pass the result as `--kappa` to `--method derivative`. We chose
-the coefficient giving the mean reduction in $\eta_{\mathrm r}$ closest to
-0.01 relative to the three corresponding `energy` runs.
-
-For adaptive spectral weighting (`asw`) we use the original broadband
-pulse for iterations 1–50 and 411–460. For iterations 51–410, we adapt
-the pulse every 20 iterations. A broadband simulation identifies the
-reflectance minimum in each half of the incident-power half-maximum
-interval. The Gaussian power spectra have a full width at half maximum
-of 0.025 times their respective center frequencies. Half of the power
-weight is assigned to the original pulse and the other half to the
-selected frequencies according to how often they were selected.
-One adapted pulse is used per iteration. The additional broadband scans
-and reference simulations contribute to the computational cost.
-
-The derivative penalty and the frequency selection use the measured
-half-maximum interval. The reported $\eta_{\mathrm r}$ and
-$\mathcal T_{\mathrm{AC}}$ are evaluated using the full time signals
-for the original broadband pulse.
-
-## Sensitivity and computation time
-
-For seeds 29, 92 and 95, repeat the penalty optimization with `--alpha`
-set to 0, 0.001, 0.01, 0.05 and 0.1. At $\alpha=0.01$, vary
-`--lag-threshold` between 0.005, 0.01 and 0.02. For the constrained
-optimization set `--bound` to 0.8, 1 and 1.2.
+Figs. 3, 4(a) and 5 use the same initial density (seed 84).
+To reproduce the two 100-seed ensembles and the penalty sweep, run
 
 ```bash
-uv run --no-sync python scripts/run_revision_mma.py --method penalty \
-  --seed 95 --alpha 0.01 --lag-threshold 0.005 --output-dir output/cutoff-005-095
+for ensemble in reflection autocorrelation_constrained; do
+  uv run --no-sync python scripts/run_statistics.py \
+    --config "configs/statistics_$ensemble.yaml" --output-root "output/statistics_$ensemble" \
+    --start-seed 0 --num-seeds 100 || break
+done
+
+for alpha in 0 0.001 0.01 0.05 0.1 0.15 0.2 0.5 0.8 1; do
+  uv run --no-sync python scripts/run_optimization.py \
+    --config configs/penalty_sweep_seed84.yaml --penalty-alpha "$alpha" \
+    --output-dir "output/penalty_sweep_seed84/alpha_${alpha/./p}" || break
+done
 ```
 
-For the timing comparison use `--method energy --no-ac-diagnostics`,
-`--method penalty` and `--method constraint` for seeds 58, 39, 90, 19, 42,
-17, 45, 9, 38 and 41. The run times and call counts are stored in
-`status.json`. The measured times depend on the hardware and implementation.
+Fig. 5 uses the designs before binarization. Set `evaluate_thresholded: true`
+in the YAML file to evaluate both states. For $\alpha\geq0.2$, the last
+iterates oscillate and the terminal values can differ across platforms.
 
-## Long grating and reconstruction (Fig. 6)
+Use the first command for the saved data and the second for a fresh run in `output/`.
 
-Both optimizations start from the same density (seed 84). We used a
-10 nm mesh, 800,000 time steps and a move limit of 0.1. We performed
-250 iterations with a 20 nm filter radius followed
-by 400 iterations without filtering. These runs require considerably
-more memory and time than the short-grating examples.
+```bash
+uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/bragg-gratings/short"
+uv run --no-sync python scripts/metric_summary.py supplement --check-reproduction
+```
+
+The original runs used a modified working tree. The exact source is unknown.
+
+## Long grating (Fig. 6)
+
+Both optimizations use the same starting density, a 10 nm mesh and 800,000
+time steps. These runs require substantially more memory than the short gratings.
 
 ```bash
 LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
@@ -185,9 +71,7 @@ for method in energy penalty; do
 done
 ```
 
-To repeat only the final evaluations, use the saved designs as shown below.
-For a fresh optimization, set `ENERGY` and `PENALTY` to
-`output/long-energy/result` and `output/long-penalty/result`, respectively.
+Fit the saved design on the 10 nm mesh before refinement to 2.5 nm.
 
 ```bash
 LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
@@ -198,54 +82,64 @@ uv run --no-sync python scripts/evaluate_design.py rerun "$ENERGY" \
   --output-dir output/long-energy-fine
 uv run --no-sync python scripts/evaluate_design.py reconstruct "$PENALTY" \
   --variant thresholded --fit-grid source --phase-samples 2048 \
-  --target-dx-nm 2.5 --t-steps 6400000 \
-  --output-dir output/long-parent-fine \
+  --target-dx-nm 2.5 --t-steps 6400000 --output-dir output/long-parent-fine \
   --reconstructed-output-dir output/long-fit-fine
 ```
 
-The option `--fit-grid source` fits the linear grating vector, duty cycle
-and phase on the original 10 nm grid. The binary grating is then refined
-to 2.5 nm. Fitting after refinement changes the reconstruction. The
-optimization and final evaluation use 25.35 and 50.70 ps, respectively.
+For fresh runs, set `ENERGY=output/long-energy/result` and
+`PENALTY=output/long-penalty/result`. Use `--method constraint` for the
+constrained example. For [Table S11](supplement/paper_metrics.pdf#page=2), repeat the `energy` evaluation at
+10 nm with 200,000, 400,000, 800,000 and 1,600,000 steps and at 5 nm
+with 3,200,000 steps.
 
-For the constrained example use `--method constraint` and rerun its
-binarized design as for `energy`. For the time and space discretization
-study repeat the `energy` rerun at 10 nm with 200,000, 400,000, 800,000 and
-1,600,000 time steps and at 5 nm with 3,200,000 steps. Assign a separate
-output directory to each run.
+## Comparison of the five formulations (Figs. 7–9)
 
-## Checking the two ensembles and the penalty sweep
-
-To check the results in Figs. 4 and 5 against the tables in
-[`supplement/`](supplement/), run
+Repeat the following example for seeds 0–99. Each run uses 160 filtered
+and 300 unfiltered MMA updates.
 
 ```bash
-uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/bragg-gratings/short"
+seed=84
+for method in energy constraint penalty derivative asw; do
+  uv run --no-sync python scripts/run_revision_mma.py --method "$method" \
+    --seed "$seed" --output-dir "output/comparison/$method-$seed" || break
+done
 ```
 
-For a fresh optimization, use the results in `output/` instead.
+| Method | Formulation |
+| --- | --- |
+| `energy` | Maximize $\eta_{\mathrm r}$ |
+| `constraint` | Maximize $\eta_{\mathrm r}$ subject to $\mathcal T_{\mathrm{AC}}\leq1$ before binarization |
+| `penalty` | AC penalty, $\alpha=0.01$ |
+| `derivative` | Reflectance-derivative penalty, $\kappa=0.07376433445515625$ |
+| `asw` | Adaptive spectral weighting in iterations 51–410, broadband scans every 20 iterations |
 
-```bash
-uv run --no-sync python scripts/metric_summary.py supplement --check-reproduction
-```
+The derivative and ASW use the measured half-maximum band. We evaluate
+$\eta_{\mathrm r}$ and $\mathcal T_{\mathrm{AC}}$ over the full broadband record.
 
-This requires the stable results to match at displayed precision. It also
-reports, without treating them as failures, two kinds of penalty-sweep
-difference. For `alpha >= 0.2`, the runs reach the fixed 2000-iteration limit
-inside a persistent MMA oscillation rather than at a converged point, so their
-exact endpoints can depend on floating-point summation order across platforms.
-At every penalty weight, `M_nd_percent` is a pointwise functional of density and
-therefore reflects small density differences more directly than the integrated
-`eta_r` and `T_AC` responses.
+## Sensitivity and timing
 
-The check of the downloaded data includes the cycle-sensitive penalty endpoints.
-The original runs recorded a modified working tree. The uncommitted changes
-are unknown. The archived results can still be checked directly.
+Use `scripts/run_revision_mma.py` with seeds 29, 92 and 95 for each setting.
 
-## Checking the results
+| Method | Option | Values |
+| --- | --- | --- |
+| `penalty` | `--alpha` | 0, 0.001, 0.01, 0.05, 0.1 |
+| `penalty` at $\alpha=0.01$ | `--lag-threshold` | 0.005, 0.01, 0.02 |
+| `constraint` | `--bound` | 0.8, 1, 1.2 |
 
-The following commands check the derivative coefficient, the adapted
-pulses and the reconstructed geometry using the downloaded data.
+For the derivative calibration, divide 0.0001, 0.0003, 0.001, 0.003 and 0.01
+by the median initial $D_R$ (0.040670061245164466) and pass each result
+as `--kappa`. We chose the coefficient giving the mean loss in
+$\eta_{\mathrm r}$ closest to 0.01 relative to `energy`. The 100 starts include
+the three calibration seeds and ten ASW development seeds.
+
+For [Table S12](supplement/paper_metrics.pdf#page=2), use `--method energy --no-ac-diagnostics`, `--method penalty`
+and `--method constraint` for seeds 58, 39, 90, 19, 42, 17, 45, 9, 38 and 41.
+`status.json` records the wall time per run. The AC timings come from
+earlier sessions on the same laptop. Up to four runs were concurrent.
+
+## Verification
+
+Check the derivative coefficient, pulse history and fitted geometry.
 
 ```bash
 uv run --no-sync python scripts/check_derivative_calibration.py --data-dir "$DATA"
@@ -253,56 +147,22 @@ uv run --no-sync python scripts/check_asw_history.py --data-dir "$DATA" --output
 GRATING_DATA="$DATA" uv run --no-sync pytest -q tests/test_revision_replay.py
 ```
 
-To evaluate all five designs for seed 84 before and after binarization
-and compare the results with the stored values, run
+To reevaluate the five designs for seed 84, reproduce the first adapted
+pulse and check all 360 gradient components of the binarized AC-constrained
+grating in Fig. 4(a), run
 
 ```bash
 uv run --no-sync python scripts/check_revision_results.py \
   --data-dir "$DATA" --seed 84 --output output/check-084.json
-```
-
-The first adapted pulse in Fig. 7 can be reproduced by repeating the
-first 50 iterations and evaluating the broadband response at iteration 51.
-
-```bash
 uv run --no-sync python scripts/prepare_article_asw_scan.py \
   --run-dir "$DATA/bragg-gratings/comparison/adaptive-weighting/jobs/asw/seed-084/attempt-0001/run" \
   --reference "$DATA/bragg-gratings/comparison/pulse/scan-and-pulse.npz" \
   --output-dir output/scan-084
-```
-
-The following command compares the adjoint sensitivities with one-sided
-finite differences for all 360 design variables of the binarized,
-AC-constrained grating in Fig. 4(a). Each density is perturbed by 0.001
-towards the interior of the interval $[0,1]$.
-
-```bash
 uv run --no-sync python scripts/check_grating_gradient_components.py \
   --input-dir "$DATA/bragg-gratings/short/statistics_autocorrelation_constrained/seed_84" \
   --reference "$DATA/bragg-gratings/validation/gradient/seed-84/components.csv" \
   --output-dir output/gradient-084
 ```
 
-## Verify scientific reliability
-
-The complete test suite can be run with
-
-```bash
-uv run --no-sync pytest
-```
-
-This includes the independent transfer-matrix check, 20/10 nm resolution
-rerun, source-injection comparison and analytical chirp fit and reconstruction
-checks. The tests write the validation figures to temporary directories.
-See [`tests/output/README.md`](tests/output/README.md) for the checked figures.
-
-The following commands run the shorter set of tests used in continuous
-integration and check the formatting and dependencies.
-
-```bash
-uv run --no-sync pytest tests/test_config_design_source.py tests/test_local_period_reconstruction.py \
-  tests/test_mma_filter.py tests/test_statistics_script.py tests/test_revision_replay.py
-uv run --no-sync ruff check src scripts tests
-uv run --no-sync ruff format --check src scripts tests
-uv lock --check
-```
+Run the full test suite with `uv run --no-sync pytest`. See the
+[validation figures](tests/output/) and [CI checks](.github/workflows/ci.yml).

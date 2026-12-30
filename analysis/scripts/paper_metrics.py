@@ -314,7 +314,7 @@ def tables(rows):
 
     table(
         "ensemble",
-        "Ensemble statistics (Fig. 4)",
+        "Two 100-start ensembles before and after binarization at 0.5 (Fig. 4)",
         ["Formulation", "Metric"]
         + [
             f"{stat} ({variant})"
@@ -364,7 +364,7 @@ def tables(rows):
     )
     table(
         "long",
-        "Binarized long grating, seed 84 (Fig. 6)",
+        "Binarized long grating, seed 84, 2.5 nm grid (Fig. 6)",
         ["Design", *labels(SPECTRAL)],
         (
             [LABELS[c], *values("long_grating", c, SPECTRAL, BINARY)]
@@ -373,7 +373,7 @@ def tables(rows):
     )
     table(
         "fit",
-        "Linear fit on the 10 nm grid",
+        "Linear fit on the 10 nm grid (Fig. 6)",
         [r"$a_1$ (rad/µm)", r"$a_2$ (rad/µm)", "Duty cycle", "Phase (rad)"],
         [values("long_grating", "fit", ("AOne", "ATwo", "Duty", "Phase"), BINARY)],
     )
@@ -392,7 +392,7 @@ def tables(rows):
     )
     table(
         "comparison",
-        "Five formulations before binarization (Figs. 8 and 9)",
+        "Five formulations before binarization, 100 matched starts per formulation",
         ["Formulation", "Statistic", *labels(SPECTRAL)],
         (
             [LABELS[c], s.title(), *values("comparison", c, SPECTRAL, PRE, s)]
@@ -402,7 +402,7 @@ def tables(rows):
     )
     table(
         "crystal",
-        "Photonic-crystal reflector, seed 0 (Fig. 10)",
+        r"Photonic-crystal reflector, seed 0, $0.26\leq fa/c_0\leq0.40$ (Fig. 10)",
         ["Formulation", *labels(SPECTRAL[:3]), r"$fa/c_0$ at minimum"],
         (
             [
@@ -415,12 +415,12 @@ def tables(rows):
     cases = [r["case"] for r in rows if r["metric"] == "tau_min"]
     table(
         "sensitivity",
-        "Mean values for seeds 29, 92 and 95",
+        "Sensitivity to the AC penalty weight, envelope cutoff and bound. Means for seeds 29, 92 and 95",
         ["Parameter", "Value", r"$\tau_{\min}$ (fs)"]
         + [f"{LABELS[m]} {v}" for v in ("pre", "binary") for m in (ETA, TAC)],
         (
             [
-                {"alpha": r"$\alpha$", "cutoff": "Cutoff", "bound": "AC bound"}[key],
+                {"alpha": r"$\alpha$", "cutoff": "Cutoff / peak", "bound": "AC bound"}[key],
                 value,
                 get("sensitivity", c, "tau_min"),
             ]
@@ -431,7 +431,7 @@ def tables(rows):
     )
     table(
         "duration",
-        "Long grating, nominal band",
+        r"Long grating optimized for $\eta_{\mathrm r}$, nominal band (247.329–352.256 THz)",
         [r"$\Delta x$ (nm)", "Duration (ps)", LABELS[SPECTRAL[2]]],
         (
             [r["case"].split("nm")[0][3:], r["case"].split("T=")[1][:-2], r["paper_display"]]
@@ -441,11 +441,11 @@ def tables(rows):
     )
     table(
         "timing",
-        "Mean run time for ten starts",
+        "Mean wall time per run, ten matched starts and 460 MMA updates",
         ["Formulation", "Time (s)"],
         (
             [
-                LABELS["energy" if c == "energy_no_ac" else c],
+                LABELS["energy"] + " (no AC diagnostics)" if c == "energy_no_ac" else LABELS[c],
                 get("timing", c, "wall_time", "optimization", "mean"),
             ]
             for c in ("energy_no_ac", "penalty", "constraint")
@@ -453,7 +453,7 @@ def tables(rows):
     )
     table(
         "gradient",
-        "Gradient check of the binarized AC-constrained grating, seed 84",
+        "Gradient check for all 360 cells of the binarized AC-constrained grating, seed 84",
         ["Metric", r"Relative $L_2$ error"],
         (
             [LABELS[m], get("gradient", "seed84", m, BINARY, "relative_L2_error")]
@@ -480,12 +480,9 @@ def write_tables(rows, out):
     md = [
         "# Scalar results",
         "",
-        "[PDF](paper_metrics.pdf) · [Summary](paper_metrics.csv) · [Individual runs](run_metrics.csv)",
-        "",
         (
-            "The 1D spectra use the half-maximum interval of the incident power spectrum unless indicated otherwise. "
-            "The minimum is the lowest sampled reflectance in this interval. The band fractions use linear interpolation at the crossings. "
-            "The reflected energy fraction and the AC metric use the full time record."
+            "[PDF](paper_metrics.pdf) · [Summary](paper_metrics.csv) · [Individual runs](run_metrics.csv) "
+            "· [Calculation](../analysis/README.md)"
         ),
         "",
     ]
@@ -511,35 +508,16 @@ def write_tables(rows, out):
         tex = tex.replace(marker, "\n".join(lines) + "\n")
         if key in NOTES:
             md.extend([NOTES[key], ""])
-    md.extend(
-        [
-            "## Data and calculation",
-            "",
-            (
-                "In `run_metrics.csv`, each row gives one design state. The file includes both states where available. "
-                "Blank cells indicate quantities that were not recorded or do not apply. The source paths are relative to the data directory. "
-                "The two fixed 2D reference designs have no seed. The ASW flags identify the 22 starts for which the sampled minimum depends on the record length."
-            ),
-            "",
-            "See the [analysis instructions](../analysis/README.md) to regenerate these tables.",
-        ]
-    )
-    (out / "paper_metrics.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / "paper_metrics.md").write_text("\n".join(md), encoding="utf-8")
     (out / "paper_metrics.tex").write_text(tex, encoding="utf-8")
 
 
 NOTES = {
-    "ensemble": "Pre and binary denote the designs before and after binarization at 0.5. "
-    "We rank the designs by the binarized reflected energy fraction and report both states of the selected designs. "
-    "For the AC constraint, both best columns use seed 65. Ranking by the continuous values gives seed 79. Means and medians are taken separately for each quantity.",
-    "sweep": "The weight sweep uses 2,000 MMA updates per run. At zero weight, the values round to those for seed 84 in Fig. 4 after 460 updates. For $\\alpha\\geq 0.2$, the last iterates oscillate and the terminal values can depend on rounding.",
-    "long": "The two optimizations in Fig. 6 start from the same density. The separate AC-constrained control is included in the run table. The binary designs and the reconstruction are evaluated at 2.5 nm with 6,400,000 time steps.",
-    "comparison": "These are separate runs with the same 100 starting densities and 460 MMA updates. ASW denotes adaptive spectral weighting. The AC metric is evaluated with the original broadband pulse.",
-    "crystal": "The minimum is sampled over $0.26\\leq fa/c_0\\leq 0.40$ at 48 cells per period.",
-    "sensitivity": "The cutoff refers to the Hilbert envelope of the incident autocorrelation, normalized by its zero-lag value. It is 0.01 in the weight and bound studies. The cutoff study uses $\\alpha=0.01$, so one set of three runs is shared.",
-    "duration": "The same binarized grating optimized for reflected energy is evaluated over the nominal interval from 247.329 to 352.256 THz.",
-    "timing": "All three methods use 460 MMA updates. The run without an AC term omits AC diagnostics. The times depend on the hardware and implementation.",
-    "gradient": "For all 360 components, the one-sided step is +0.001 at zero density and −0.001 at unit density.",
+    "ensemble": r"Best and worst refer to $\eta_{\mathrm r}$ after binarization.",
+    "sweep": r"The iterates still oscillate at iteration 2,000 for $\alpha\geq 0.2$.",
+    "original": r"For the gratings, $R_{\min}$ and $F_{R<r}$ denote the sampled minimum and the fraction "
+    r"with $R<r$ over the FWHM of the incident power spectrum unless indicated otherwise.",
+    "timing": "AMD Ryzen 9 9955HX3D, WSL2, one thread per run.",
 }
 
 
