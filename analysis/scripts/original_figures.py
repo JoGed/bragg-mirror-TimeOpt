@@ -588,7 +588,7 @@ def main():
         "--verify-only", action="store_true", help="Write only the numerical report"
     )
     args = parser.parse_args()
-    root = args.publication_root or args.data_dir / "bragg-gratings/short"
+    root = args.publication_root or args.data_dir / "output/publication"
     out = args.output_dir.resolve()
     if out.is_relative_to((args.data_dir or root).resolve()):
         parser.error("Choose an output directory outside the dataset")

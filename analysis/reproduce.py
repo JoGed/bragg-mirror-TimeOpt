@@ -25,7 +25,7 @@ def commands(root):
         "analyze_publication",
         [
             "--data-root",
-            root / "bragg-gratings/short",
+            root / "output/publication",
             "--table-rows",
             HERE / "original-table-rows.tex",
         ],
@@ -36,18 +36,18 @@ def commands(root):
     yield (
         "fig7",
         "render_article_asw_scan",
-        ["--input-dir", root / "bragg-gratings/comparison/pulse"],
+        ["--input-dir", root / "output/publication/comparison/pulse"],
     )
     yield (
         "gradient-check",
         "render_gradient_check",
-        ["--components-dir", root / "bragg-gratings/validation/gradient/seed-84"],
+        ["--components-dir", root / "output/publication/validation/gradient/seed-84"],
     )
     yield "evidence", "evidence", ["--data-dir", root]
-    cohort = root / "bragg-gratings/comparison/summary/report"
-    long = root / "bragg-gratings/long/optimization"
+    cohort = root / "output/publication/comparison/summary/report"
+    long = root / "output/publication/long_grating/optimization"
     jobs = long / "jobs/long"
-    fit = root / "bragg-gratings/long/reconstruction/penalty"
+    fit = root / "output/publication/long_grating/reconstruction/penalty"
     yield (
         "fig6",
         "render_long_fig6",
@@ -59,7 +59,7 @@ def commands(root):
             "--energy-run",
             jobs / "energy/h4_T8/attempt-0001",
             "--geometry-run",
-            jobs / "penalty/optimization/attempt-0001/run/result",
+            long.parent / "penalty/seed_84",
             "--initial-validation-dir",
             jobs / "initial/h4_T8/attempt-0001",
             "--solver-source",
@@ -92,9 +92,9 @@ def commands(root):
         "render_article_2d",
         [
             "--comparison",
-            root / "photonic-crystal/spectra",
+            root / "output/publication/photonic_crystal/spectra",
             "--fields-dir",
-            root / "photonic-crystal/fields/energy-dip-fields",
+            root / "output/publication/photonic_crystal/fields/energy-dip-fields",
             "--style",
             root / "index/plot-style.json",
             "--dataset-root",
@@ -121,10 +121,17 @@ def commands(root):
             "--long-dir",
             long,
             "--long-assets-dir",
-            root / "bragg-gratings/long/metrics/long-assets",
+            root / "output/publication/long_grating/metrics/long-assets",
         ],
     )
 
+    yield "convergence", "plot_convergence", ["--data-dir", root]
+    for group, script in [
+        ("histories", "plot_histories"),
+        ("spectra", "plot_spectra"),
+        ("other-histories", "plot_other_histories"),
+    ]:
+        yield group, script, ["--data-dir", root]
     yield "metrics", "paper_metrics", ["--data-dir", root]
 
 
@@ -162,7 +169,7 @@ if __name__ == "__main__":
         if name not in selected:
             continue
         print(f"Rebuilding {name}", flush=True)
-        dest = out / name
+        dest = out / ("runs" if name in {"histories", "spectra", "other-histories"} else name)
         dest.mkdir(exist_ok=True)
         if name == "fig6-values":
             args = [*args, "--article-dir", dest]

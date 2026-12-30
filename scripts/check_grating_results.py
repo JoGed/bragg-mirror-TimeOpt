@@ -69,7 +69,7 @@ def check(root, seed):
                 raise ValueError("Derivative/combined design-gradient check failed")
             group["directional_checks"] = checks
         if row["arm"] == "park":
-            events = json.loads((raw.parent / "source-events.json").read_text())
+            events = json.loads((raw / "source-events.json").read_text())
             group["checked_source_updates"] = []
             for event in (events[0], events[-1]):
                 configs = [cfg] + [gaussian_component(cfg, f, 0.025) for f, _ in event["ledger"]]
@@ -77,7 +77,7 @@ def check(root, seed):
                 samples, info = combined_source(configs, components, event["weights"])
                 if info["sha256"] != event["sha256"]:
                     raise ValueError("Synthesized pulse differs from the production source")
-                saved_source = raw.parent / "sources" / f"update-{event['iteration']:03d}.npz"
+                saved_source = raw / "sources" / f"update-{event['iteration']:03d}.npz"
                 with np.load(saved_source) as z:
                     np.testing.assert_array_equal(samples[0], z["e"])
                     np.testing.assert_array_equal(samples[1], z["h"])

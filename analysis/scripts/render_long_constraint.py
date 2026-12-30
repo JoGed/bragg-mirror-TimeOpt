@@ -35,10 +35,10 @@ def main():
         receipt_path = root / "jobs/long" / arm / "optimization/done.json"
         receipt = json.loads(track(receipt_path).read_text())
         assert receipt["scientific_pass"]
-        attempt = root / receipt["attempt"]
+        attempt = root.parent / arm / "seed_84"
         with np.load(track(attempt / "imported-density.npz")) as data:
             starts.append(data["density"].copy())
-        cfg = yaml.safe_load(track(attempt / "run/result/run.yaml").read_text())["config"]
+        cfg = yaml.safe_load(track(attempt / "run.yaml").read_text())["config"]
         configs.append(cfg)
         assert cfg["optimizer"]["maxeval"] == 250
         assert cfg["optimizer"]["polish_maxeval"] == 400

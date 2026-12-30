@@ -694,7 +694,7 @@ def main():
         "--data-root",
         type=Path,
         required=True,
-        help="Extracted bragg-gratings/short directory (read only)",
+        help="Extracted output/publication directory (read only)",
     )
     parser.add_argument(
         "--output-dir", type=Path, required=True, help="Generated files, outside the input tree"

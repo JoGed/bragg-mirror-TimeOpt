@@ -14,18 +14,26 @@ The [tables](../supplement/paper_metrics.pdf) and individual results are
 in `output/paper/metrics/`. To typeset the tables, run
 `tectonic ../output/paper/metrics/paper_metrics.tex`.
 
-For the comparison before binarization, select `variant=pre_threshold`
-and `band=measured_fwhm` in
-`$DATA/bragg-gratings/comparison/summary/report/all-outcomes.csv`.
-The label `park` denotes
-adaptive spectral weighting. Frequencies are in Hz for the gratings and
-$fa/c_0$ for the 2D reflector.
+In the ZIP, `output/publication/metrics/` contains the statistics for Figs. 4–5.
+The five methods in `comparison/` use matched starts. The energy and AC
+constraint runs repeat the two ensembles in Fig. 4. Each comparison run
+contains `progress.jsonl` and `optimization_history.png`. The two 2D
+optimizations in Fig. 10 use Adam and store their histories in `checkpoint.json`.
 
-Optional figures (`--plots`) require Times New Roman, Nimbus Roman or
-Liberation Serif. In WSL, set `export AC_FONT_DIR=/mnt/c/Windows/Fonts` if needed.
+For the comparison before binarization, select `variant=pre_threshold` and
+`band=measured_fwhm` in
+`$DATA/output/publication/comparison/summary/report/all-outcomes.csv`.
+The label `park` denotes adaptive spectral weighting. Frequencies are in Hz
+for the gratings and $fa/c_0$ for the 2D reflector.
+
+Append `--plots` to the Python command to generate the figures, or
+`--only histories` for the five sets of convergence plots. The individual
+plots are written to `output/paper/runs/` following the dataset structure.
+Use Times New Roman, Nimbus Roman or Liberation Serif. In WSL, set
+`export AC_FONT_DIR=/mnt/c/Windows/Fonts` if needed.
 
 [Running the 1D simulations](../REPRODUCING.md)
 
 **ZIP SHA-256**
 
-`d585726d10338b808936c7ce81fcfb27a3792308135a98f65e5dee339d557608`
+`29ff1a3c908de4a07e8783dd4315700e8a1cf2b129266869082de96f11715706`

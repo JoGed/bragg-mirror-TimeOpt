@@ -78,12 +78,12 @@ def check_original(frame, directory, variant, starts):
 
 def ensembles(root, publication):
     """Keep the original Fig. 4 controls separate from the five MMA cohorts."""
-    scalars = pd.read_csv(root / "bragg-gratings/short/metrics/scalars.csv")
-    spectra = pd.read_csv(root / "bragg-gratings/short/metrics/spectral_metrics.csv")
+    scalars = pd.read_csv(root / "output/publication/metrics/scalars.csv")
+    spectra = pd.read_csv(root / "output/publication/metrics/spectral_metrics.csv")
     original = spectra[spectra.band == "measured_fwhm"].merge(
         scalars, on=["ensemble", "seed", "variant"], validate="one_to_one"
     )
-    mma = pd.read_csv(root / "bragg-gratings/comparison/summary/report/all-outcomes.csv")
+    mma = pd.read_csv(root / "output/publication/comparison/summary/report/all-outcomes.csv")
     mma = mma[mma.band == "measured_fwhm"].rename(
         columns={
             "sampled_minimum_R": "minimum_sampled_R",
@@ -92,7 +92,7 @@ def ensembles(root, publication):
         }
     )
     columns = ["eta_r", *SPECTRAL]
-    comparison = read(root / "bragg-gratings/validation/band/verification.json")[
+    comparison = read(root / "output/publication/validation/band/verification.json")[
         "archive_vs_current_MMA"
     ]
     with np.load(root / "index/paired-initial-densities.npz", allow_pickle=False) as data:
@@ -231,13 +231,15 @@ def short_settings(publication):
 
 def sensitivity(root, publication):
     """Three matched starts. The 1% reference is the alpha=0.01 run."""
-    base = root / "bragg-gratings/validation/parameters/sensitivity"
+    base = root / "output/publication/validation/parameters/sensitivity"
     seeds = [29, 92, 95]
     reference = publication / "statistics_reflection/seed_84/pre_threshold/reflectance_time.npz"
     with np.load(reference, allow_pickle=False) as data:
         corr = autocorrelation(data["incident_signal"])
         dt_fs = data["t_fs"][1]
-    summary = read(root / "bragg-gratings/validation/parameters/analysis/sensitivity-summary.json")
+    summary = read(
+        root / "output/publication/validation/parameters/analysis/sensitivity-summary.json"
+    )
     indexed = {(r["family"], r["value"], r["variant"]): r for r in summary}
     require(len(indexed) == len(summary) == 22, "Incomplete sensitivity summary")
     cutoffs, bounds, weights = [], [], []
@@ -251,7 +253,11 @@ def sensitivity(root, publication):
             eta, lags = [], []
             states = {"pre_threshold": [], "thresholded": []}
             for seed in seeds:
-                run = base / f"{name}_seed_{seed}/result"
+                run = (
+                    publication / f"comparison/penalty/seed_{seed}"
+                    if name == "alpha_0.01"
+                    else base / f"{name}_seed_{seed}/result"
+                )
                 cfg = config(run)
                 ac = cfg["autocorrelation"]
                 np.testing.assert_equal(cfg["design"]["random_seed"], seed)
@@ -303,7 +309,7 @@ def sensitivity(root, publication):
 
 
 def gradients(root, publication):
-    d = root / "bragg-gratings/validation/gradient/seed-84"
+    d = root / "output/publication/validation/gradient/seed-84"
     design = publication / "statistics_autocorrelation_constrained/seed_84"
     table = pd.read_csv(d / "components.csv")
     report = read(d / "summary.json")
@@ -333,7 +339,7 @@ def gradients(root, publication):
 
 
 def timings(root):
-    base = root / "bragg-gratings/validation/timings"
+    base = root / "output/publication/validation/timings"
     report = read(base / "report.json")
     seeds = [58, 39, 90, 19, 42, 17, 45, 9, 38, 41]
     np.testing.assert_equal(sorted(report["seeds"]), sorted(seeds))
@@ -344,11 +350,11 @@ def timings(root):
         jobs = (
             base / "jobs/energy-no-ac"
             if arm == "energy_no_ac"
-            else root / "bragg-gratings/comparison/ac-penalty/jobs/paper" / arm
+            else root / "output/publication/comparison" / arm
         )
         for row in rows:
             seed, cost = row["seed"], row["cost"]
-            job = jobs / f"seed-{seed:03d}"
+            job = jobs / (f"seed-{seed:03d}" if arm == "energy_no_ac" else f"seed_{seed}")
             saved = read(job / "done.json")["result"]
             require(
                 saved["scientific_pass"] and saved["cost"] == cost,
@@ -388,8 +394,8 @@ def timings(root):
 
 def long_grating(root):
     """Recalculate the sampled minima and clipped band fractions from saved spectra."""
-    jobs = root / "bragg-gratings/long/optimization/jobs/long"
-    saved = read(root / "bragg-gratings/long/metrics/long-grating-values.json")
+    jobs = root / "output/publication/long_grating/optimization/jobs/long"
+    saved = read(root / "output/publication/long_grating/metrics/long-grating-values.json")
     nominal = saved["nominal_metric_band_hz"]
     measured = saved["plotted_half_power_markers_hz"]
     printed(np.array(measured) * 1e-12, [251.2, 348.4], 1)
@@ -397,7 +403,7 @@ def long_grating(root):
     levels = ["T1", "T2", "T4", "T8", "h2_T8", "h4_T8"]
     for arm in ["energy", "penalty", "constraint"]:
         with np.load(
-            jobs / arm / "optimization/attempt-0001/run/result/thresholded/density.npz",
+            root / "output/publication/long_grating" / arm / "seed_84/thresholded/density.npz",
             allow_pickle=False,
         ) as data:
             density = data["density"]
@@ -486,7 +492,7 @@ def selected_radii(run, alpha):
 
 def reflector(root):
     """Recover the Appendix C metrics from the transverse average of the electric field."""
-    directory = root / "photonic-crystal/spectra/data"
+    directory = root / "output/publication/photonic_crystal/spectra/data"
     reference = read(directory / "reference.json")
     np.testing.assert_equal(reference["study"]["cells_per_a"], 48)
     np.testing.assert_equal(reference["study"]["frequencies"], [0.26, 0.40])
@@ -512,7 +518,7 @@ def reflector(root):
     report = {"cutoff_index": cutoff, "frequency_spacing": frequency[1]}
     starts = []
     for arm, alpha in [("energy", 0), ("ac", 0.01)]:
-        run = root / f"photonic-crystal/optimization/hpc-{arm}/seed-0-{arm}"
+        run = root / f"output/publication/photonic_crystal/optimization/hpc-{arm}/seed-0-{arm}"
         start, selected, radii = selected_radii(run, alpha)
         starts.append(start)
         record = read(directory / f"seed0_{arm}.json")
@@ -564,7 +570,7 @@ def main():
     output = args.output_dir.resolve()
     if output.is_relative_to(root):
         parser.error("Choose an output directory outside the dataset")
-    publication = root / "bragg-gratings/short"
+    publication = root / "output/publication"
     report = {
         "short_grating": ensembles(root, publication),
         "short_settings_and_penalty_sweep": short_settings(publication),

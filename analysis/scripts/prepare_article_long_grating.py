@@ -53,7 +53,7 @@ def main():
         return path
 
     dataset = args.data_dir.resolve()
-    figure_dir = args.figure_dir or dataset / "bragg-gratings/long/metrics/fig6"
+    figure_dir = args.figure_dir or dataset / "output/publication/long_grating/metrics/fig6"
     fit = read_json(figure_dir / "fit-summary.json")
     completed = read_json(args.fit_dir / "completed-metrics.json")
     assert not fit["simulation_performed"]
@@ -138,7 +138,7 @@ def main():
     for other in configurations.values():
         assert all(other[k] == cfg[k] for k in ["grid", "geometry", "materials", "source"])
     roots = {
-        name: campaign_result(name.lower(), "optimization")[0] for name in ["Energy", "Penalty"]
+        name: args.long_dir.parent / name.lower() / "seed_84" for name in ["Energy", "Penalty"]
     }
     starts = []
     for name, root in roots.items():
@@ -146,10 +146,10 @@ def main():
         inputs[str(path)] = digest(path)
         with np.load(path, allow_pickle=False) as z:
             starts.append(z["density"].copy())
-        configurations[name + "Opt"] = read_config(root / "run/result/run.yaml")
-        run_summary = read_json(root / "run/result/summary.json")
+        configurations[name + "Opt"] = read_config(root / "run.yaml")
+        run_summary = read_json(root / "summary.json")
         assert run_summary["convergence"]["final_iteration_count"] == 650
-        history_path = root / "run/result/optimization_history.npz"
+        history_path = root / "optimization_history.npz"
         inputs[str(history_path)] = digest(history_path)
         with np.load(history_path, allow_pickle=False) as z:
             radii = z["filter_radius_cells"]
@@ -160,12 +160,7 @@ def main():
         ]
         assert np.array_equal(radii, expected)
     assert np.array_equal(*starts)
-    selection = read_json(dataset / "bragg-gratings/long/selection/selection.json")
-    seed = selection["selected_seed"]
-    source_density = (
-        dataset
-        / f"bragg-gratings/long/selection/energy_seed{seed}/result/pre_threshold/density.npz"
-    )
+    source_density = dataset / "output/publication/long_grating/initial/seed84.npz"
     inputs[str(source_density)] = digest(source_density)
     with np.load(source_density, allow_pickle=False) as data:
         np.testing.assert_array_equal(starts[0], np.repeat(data["density"], 2))
@@ -176,7 +171,7 @@ def main():
     assert other["objective"]["mode"] == "eta_r"
     assert opt["objective"]["mode"] == "eta_r_t_ac_penalty"
     for name in ["Energy", "Penalty"]:
-        original_path = roots[name] / "run/result/thresholded/density.npz"
+        original_path = roots[name] / "thresholded/density.npz"
         inputs[str(original_path)] = digest(original_path)
         fine_density = fine_densities[name]
         with np.load(original_path, allow_pickle=False) as z:
@@ -195,7 +190,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
     from grating.reconstruction import fit_and_reconstruct
 
-    parent = roots["Penalty"] / "run/result/thresholded/density.npz"
+    parent = roots["Penalty"] / "thresholded/density.npz"
     with np.load(parent, allow_pickle=False) as z:
         _, model, filling, recovered = fit_and_reconstruct(
             z["x_nm"], z["density"], phase_samples=2048
@@ -228,7 +223,7 @@ def main():
     fine_dt = 1 / (spacing * cfg["grid"]["t_steps"])
     assert np.isclose(fine_dt, cfg["grid"]["cfl"] * cfg["grid"]["dx"] / C0, rtol=1e-8)
     # Confirm the optimization time step from its recorded frequency grid too.
-    opt_spectrum_path = roots["Penalty"] / "run/result/thresholded/reflectance_frequency.npz"
+    opt_spectrum_path = roots["Penalty"] / "thresholded/reflectance_frequency.npz"
     inputs[str(opt_spectrum_path)] = digest(opt_spectrum_path)
     with np.load(opt_spectrum_path, allow_pickle=False) as z:
         opt_f = z["frequency_hz"]
@@ -332,7 +327,9 @@ def main():
         "figure_sha256": inputs.get(str(source_figure)),
         "commands": {key: str(value) for key, value in vars(args).items()},
     }
-    archived = read_json(dataset / "bragg-gratings/long/metrics/long-grating-values.json")
+    archived = read_json(
+        dataset / "output/publication/long_grating/metrics/long-grating-values.json"
+    )
     for key in ("initial_origin", "initial_density_array_sha256"):
         assert record[key] == archived[key], key
     expected = archived["values"]

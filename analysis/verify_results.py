@@ -49,7 +49,7 @@ def numerical(root, tables=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
     from metrics import fraction_below, measured_fwhm
 
-    cohort = root / "bragg-gratings/comparison/summary/report"
+    cohort = root / "output/publication/comparison/summary/report"
     settings = json.loads((cohort / "settings.json").read_text())
     if settings["time_steps"] != 25000 or settings["reevaluation_multiple"] != 1:
         raise ValueError("Primary report uses another record length")
@@ -189,9 +189,9 @@ def histories(root, index, tables):
 
 
 def additional_tables(root):
-    df = pd.read_csv(root / "bragg-gratings/short/metrics/spectral_metrics.csv")
+    df = pd.read_csv(root / "output/publication/metrics/spectral_metrics.csv")
     df = df[(df.variant == "pre_threshold") & (df.band == "measured_fwhm")].merge(
-        pd.read_csv(root / "bragg-gratings/short/metrics/scalars.csv"),
+        pd.read_csv(root / "output/publication/metrics/scalars.csv"),
         on=["ensemble", "variant", "seed"],
         validate="one_to_one",
     )
@@ -207,7 +207,7 @@ def additional_tables(root):
         stats = group[columns].agg(["mean", "median"]).to_numpy()
         np.testing.assert_array_equal(np.round(stats, 4), [expected_mean, expected_median])
         means[name], medians[name] = stats.tolist()
-    timings = json.loads((root / "bragg-gratings/validation/timings/report.json").read_text())
+    timings = json.loads((root / "output/publication/validation/timings/report.json").read_text())
     times = {}
     for name, target in [("energy_no_ac", 119.9), ("penalty", 124.1), ("constraint", 184.2)]:
         rows = [r for r in timings["rows"] if r["arm"] == name]
@@ -222,9 +222,11 @@ def additional_tables(root):
         ("seed0_energy", [0.9851, 28.92, 0.0022], [4, 2, 4]),
         ("seed0_ac", [0.9944, 1.019, 0.961], [4, 3, 3]),
     ]:
-        m = json.loads((root / "photonic-crystal/spectra/data" / (arm + ".json")).read_text())[
-            "metrics"
-        ]
+        m = json.loads(
+            (
+                root / "output/publication/photonic_crystal/spectra/data" / (arm + ".json")
+            ).read_text()
+        )["metrics"]
         vals = [m[k] for k in ["eta_r", "t_ac", "sampled_minimum_R"]]
         np.testing.assert_equal(
             [round(v, n) for v, n in zip(vals, precision, strict=True)], expected

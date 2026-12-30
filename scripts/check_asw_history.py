@@ -17,13 +17,13 @@ def check(root):
     rows = [r for r in read(root / "index/short-runs.json") if r["arm"] == "park"]
     if len(rows) != 100 or {r["seed"] for r in rows} != set(range(100)):
         raise ValueError("Expected all 100 ASW starts")
-    limits = root / "bragg-gratings/validation/band/verification.json"
+    limits = root / "output/publication/validation/band/verification.json"
     band = read(limits)["short_target_band_hz"]
     middle = sum(band) / 2
     refreshes = 0
     history_rows = 0
     for row in rows:
-        run = (root / row["raw_result"]).parent
+        run = root / row["raw_result"]
         events = read(run / "source-events.json")
         if [event["iteration"] for event in events] != list(range(51, 411, 20)):
             raise ValueError(f"Refresh schedule differs at seed {row['seed']}")

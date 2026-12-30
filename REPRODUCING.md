@@ -50,7 +50,7 @@ iterates oscillate and the terminal values can differ across platforms.
 Use the first command for the saved data and the second for a fresh run in `output/`.
 
 ```bash
-uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/bragg-gratings/short"
+uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/output/publication"
 uv run --no-sync python scripts/metric_summary.py supplement --check-reproduction
 ```
 
@@ -62,11 +62,11 @@ Both optimizations use the same starting density, a 10 nm mesh and 800,000
 time steps. These runs require substantially more memory than the short gratings.
 
 ```bash
-LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
+LONG="$DATA/output/publication/long_grating"
 for method in energy penalty; do
   uv run --no-sync python scripts/run_mma.py --method "$method" \
     --config examples/long-grating.yaml \
-    --initial-density "$LONG/penalty/optimization/attempt-0001/imported-density.npz" \
+    --initial-density "$LONG/penalty/seed_84/imported-density.npz" \
     --output-dir "output/long-$method" || break
 done
 ```
@@ -74,9 +74,9 @@ done
 Fit the saved design on the 10 nm mesh before refinement to 2.5 nm.
 
 ```bash
-LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
-ENERGY="$LONG/energy/optimization/attempt-0001/run/result"
-PENALTY="$LONG/penalty/optimization/attempt-0001/run/result"
+LONG="$DATA/output/publication/long_grating"
+ENERGY="$LONG/energy/seed_84"
+PENALTY="$LONG/penalty/seed_84"
 uv run --no-sync python scripts/evaluate_design.py rerun "$ENERGY" \
   --variant thresholded --target-dx-nm 2.5 --t-steps 6400000 \
   --output-dir output/long-energy-fine
@@ -155,12 +155,12 @@ grating in Fig. 4(a), run
 uv run --no-sync python scripts/check_grating_results.py \
   --data-dir "$DATA" --seed 84 --output output/check-084.json
 uv run --no-sync python scripts/prepare_article_asw_scan.py \
-  --run-dir "$DATA/bragg-gratings/comparison/adaptive-weighting/jobs/asw/seed-084/attempt-0001/run" \
-  --reference "$DATA/bragg-gratings/comparison/pulse/scan-and-pulse.npz" \
+  --run-dir "$DATA/output/publication/comparison/asw/seed_84" \
+  --reference "$DATA/output/publication/comparison/pulse/scan-and-pulse.npz" \
   --output-dir output/scan-084
 uv run --no-sync python scripts/check_grating_gradient_components.py \
-  --input-dir "$DATA/bragg-gratings/short/statistics_autocorrelation_constrained/seed_84" \
-  --reference "$DATA/bragg-gratings/validation/gradient/seed-84/components.csv" \
+  --input-dir "$DATA/output/publication/statistics_autocorrelation_constrained/seed_84" \
+  --reference "$DATA/output/publication/validation/gradient/seed-84/components.csv" \
   --output-dir output/gradient-084
 ```
 

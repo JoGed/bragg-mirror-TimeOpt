@@ -261,7 +261,11 @@ def test_repository_tables_cover_the_saved_designs() -> None:
         summary = list(csv.DictReader(f))
     with (REFERENCE_DIR / "run_metrics.csv").open(newline="", encoding="utf-8") as f:
         runs = list(csv.DictReader(f))
-    assert len(runs) == 1501
+    assert len(runs) == 1495
+    assert sorted((r["case"], r["seed"]) for r in runs if r["result_group"] == "reflector_2d") == [
+        ("energy", "0"),
+        ("penalty", "0"),
+    ]
     assert len(summary) == 241
     markdown = (REFERENCE_DIR / "paper_metrics.md").read_text(encoding="utf-8")
     assert all(row["paper_display"] in markdown for row in summary)

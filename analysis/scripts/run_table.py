@@ -90,7 +90,7 @@ def _spectral(path, long_band=None, reflector=False):
 
 
 def write_runs(data: Path, output: Path) -> int:
-    """Write all 1,501 endpoint rows, retaining each observation's distribution hashes."""
+    """Write all 1,495 endpoint rows, retaining each observation's distribution hashes."""
     data, output = data.resolve(), output.resolve()
     if output.is_relative_to(data):
         raise ValueError("Choose an output path outside the extracted dataset")
@@ -188,7 +188,7 @@ def write_runs(data: Path, output: Path) -> int:
                 dx_nm=grid["dx"] * 1e9,
             )
 
-    original = data / "bragg-gratings/short"
+    original = data / "output/publication"
     for case in ("reflection", "autocorrelation_constrained"):
         for seed in range(100):
             one_d("ensemble", case, original / f"statistics_{case}/seed_{seed}", seed)
@@ -223,17 +223,25 @@ def write_runs(data: Path, output: Path) -> int:
         for value in values:
             for seed in (29, 92, 95):
                 name = f"{family}_{value}_seed_{seed}"
-                run = data / "bragg-gratings/validation/parameters/sensitivity" / name / "result"
+                run = (
+                    data / "output/publication/validation/parameters/sensitivity" / name / "result"
+                )
+                if family == "alpha" and value == 0.01:
+                    run = data / f"output/publication/comparison/penalty/seed_{seed}"
                 one_d("sensitivity", family, run, seed, run_id=name)
 
     # Fig. 6 uses fine re-evaluations. Retain the distinct optimization-grid observations too.
-    band = read(data / "bragg-gratings/long/metrics/long-grating-values.json")[
+    band = read(data / "output/publication/long_grating/metrics/long-grating-values.json")[
         "plotted_half_power_markers_hz"
     ]
     for arm in ("energy", "penalty", "constraint"):
-        base = data / "bragg-gratings/long/optimization/jobs/long" / arm
+        base = data / "output/publication/long_grating/optimization/jobs/long" / arm
         one_d(
-            "long_optimization", arm, base / "optimization/attempt-0001/run/result", 84, run_id=arm
+            "long_optimization",
+            arm,
+            data / "output/publication/long_grating" / arm / "seed_84",
+            84,
+            run_id=arm,
         )
         fine = base / "h4_T8/attempt-0001"
         summary = fine / "validation.json"
@@ -259,20 +267,16 @@ def write_runs(data: Path, output: Path) -> int:
     one_d(
         "long_refined",
         "fit",
-        data / "bragg-gratings/long/reconstruction/penalty/fit-fine/result",
+        data / "output/publication/long_grating/reconstruction/penalty/fit-fine/result",
         84,
         run_id="fit",
     )
 
-    # Radius designs have no density threshold. The two fixed references have no seed.
-    directory = data / "photonic-crystal/spectra/data"
-    cases = [(name, name, None) for name in ("initial", "ordered")]
-    cases.extend(
-        (f"seed{seed}_{arm}", "penalty" if arm == "ac" else arm, seed)
-        for seed in range(3)
-        for arm in ("energy", "ac")
-    )
-    for name, case, seed in cases:
+    # Fig. 10 compares the two radius designs for seed 0.
+    directory = data / "output/publication/photonic_crystal/spectra/data"
+    for arm, case in (("energy", "energy"), ("ac", "penalty")):
+        seed = 0
+        name = f"seed0_{arm}"
         summary = directory / f"{name}.json"
         report = read(summary)
         add(
@@ -290,7 +294,7 @@ def write_runs(data: Path, output: Path) -> int:
             time_steps=report["adjoint"]["steps"],
         )
 
-    if len(rows) != 1501:
+    if len(rows) != 1495:
         raise ValueError(f"Unexpected number of observations: {len(rows)}")
     output.parent.mkdir(exist_ok=True, parents=True)
     with output.open("w", newline="", encoding="utf-8") as f:
