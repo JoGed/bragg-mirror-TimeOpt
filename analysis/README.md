@@ -1,11 +1,17 @@
 # Evaluating the simulation and optimization results
 
-Download `Grating-mirror-TimeOpt-data-v2.zip` from
-[Zenodo](https://doi.org/10.5281/zenodo.21808738).
-The ZIP file has a size of 14,406,362,406 bytes and the SHA-256 checksum
-`0440ad019e91814ec9313a1f6d94d1b15367e3cb44e8d05890bc0c67768b2e35`.
+[Download or clone the code](../README.md#installation) and install
+[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+The analysis uses its own Python environment.
 
-After extracting the data, run the following commands from this directory.
+Download `bragg-mirror-TimeOpt-data-v2.zip` from
+[Zenodo](https://doi.org/10.5281/zenodo.21808738).
+The ZIP file has a size of 14,406,362,400 bytes and the SHA-256 checksum
+`1ec010ce0583aa2e52b624e141db77da4ff5134a4ce438b29e3fa14a175c9118`.
+
+Extract the data into a separate folder. Open a terminal in the
+`analysis` folder of the code and set `DATA` to the extracted folder
+containing `SHA256SUMS`.
 
 ```bash
 export DATA=/absolute/path/to/extracted-data

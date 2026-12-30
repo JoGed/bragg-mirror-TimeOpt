@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "Please cite this software, the accompanying paper and the version of the dataset you use."
-title: "Grating-mirror-TimeOpt: A Python framework for time-domain topology optimization of Bragg gratings"
+title: "bragg-mirror-TimeOpt: A Python framework for time-domain topology optimization of Bragg gratings"
 type: software
 authors:
   - family-names: Gedeon
     given-names: Johannes
-repository-code: "https://github.com/JoGed/Grating-mirror-TimeOpt"
+repository-code: "https://github.com/JoGed/bragg-mirror-TimeOpt"
 license: GPL-3.0-only
 keywords:
   - inverse design

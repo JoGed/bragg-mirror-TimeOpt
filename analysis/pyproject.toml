@@ -1,5 +1,5 @@
 [project]
-name = "grating-mirror-timeopt-analysis"
+name = "bragg-mirror-timeopt-analysis"
 version = "0.1.0"
 description = "Analysis of the Bragg grating and photonic crystal datasets"
 requires-python = ">=3.12,<3.13"

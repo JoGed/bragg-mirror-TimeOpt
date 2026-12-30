@@ -1,4 +1,4 @@
-# 🪞 Grating-mirror-TimeOpt
+# 🪞 bragg-mirror-TimeOpt
 
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
@@ -67,12 +67,27 @@ non-uniformity.
 
 ## 💻 Installation
 
-After installing [`uv`](https://docs.astral.sh/uv/), the Python environment and
-dependencies can be installed with
+Download the [source code as a ZIP file](https://github.com/JoGed/bragg-mirror-TimeOpt/archive/refs/heads/main.zip)
+(**Code → Download ZIP**), extract it and open a terminal in the
+`bragg-mirror-TimeOpt-main` folder.
+
+Alternatively, clone the repository with Git and enter the project folder.
+
+```bash
+git clone https://github.com/JoGed/bragg-mirror-TimeOpt.git
+cd bragg-mirror-TimeOpt
+```
+
+To install the 1D solver and its dependencies, first install
+[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+Then run the following command in the project folder (Linux or WSL).
 
 ```bash
 uv sync --frozen
 ```
+
+To evaluate the saved results without running the solver, follow the
+[analysis instructions](analysis/README.md).
 
 <a id="reproducibility"></a>
 

@@ -2,11 +2,18 @@
 
 ## Environment
 
-Clone the repository and install the locked runtime dependencies.
+Download and extract the [source ZIP](https://github.com/JoGed/bragg-mirror-TimeOpt/archive/refs/heads/main.zip)
+or [clone the repository](README.md#installation). Open a terminal in the
+project folder containing `pyproject.toml` and `uv.lock` and install
+[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+The commands below assume Linux or the Windows Subsystem for Linux (WSL).
+
+To evaluate the saved results only, proceed to
+[Simulation and optimization data](#simulation-and-optimization-data).
+To install the 1D solver with the Python version used for the additional
+optimizations, run
 
 ```bash
-git clone https://github.com/JoGed/Grating-mirror-TimeOpt.git
-cd Grating-mirror-TimeOpt
 uv sync --frozen --python 3.14.5
 ```
 
@@ -18,11 +25,12 @@ uv sync --extra dev --frozen
 
 Every simulation or optimization writes `run.yaml` beside its results. This
 file records the resolved numerical configuration, Python and platform
-information, and the Git commit.
+information and, for a Git clone, the commit. If you downloaded a ZIP,
+record the revision separately.
 
 ## Simulation and optimization data
 
-Download `Grating-mirror-TimeOpt-data-v2.zip` from
+Download `bragg-mirror-TimeOpt-data-v2.zip` from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738) and extract
 it into a separate directory. Set `DATA` to the path of this directory.
 
