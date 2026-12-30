@@ -29,8 +29,8 @@ for the gratings and $fa/c_0$ for the 2D reflector.
 Append `--plots` to the Python command to generate the figures, or
 `--only histories` for the five sets of convergence plots. The individual
 plots are written to `output/paper/runs/` following the dataset structure.
-Use Times New Roman, Nimbus Roman or Liberation Serif. In WSL, set
-`export AC_FONT_DIR=/mnt/c/Windows/Fonts` if needed.
+Matplotlib renders the figures without LaTeX. If Times New Roman
+is unavailable, the plots use Matplotlib’s bundled STIX font.
 
 [Running the 1D simulations](../REPRODUCING.md)
 

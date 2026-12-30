@@ -39,18 +39,14 @@ def apply_paper_style(font_dir=None, boxed_axes=True):
         if path.is_file():
             font_manager.fontManager.addfont(str(path))
     available = {entry.name for entry in font_manager.fontManager.ttflist}
-    family = next(
-        (n for n in ["Times New Roman", "Nimbus Roman", "Liberation Serif"] if n in available), None
-    )
-    if family is None:
-        raise RuntimeError(
-            "Times-compatible text font missing; provide locally licensed fonts. Refusing silent DejaVu fallback."
-        )
+    # STIX ships with Matplotlib and works on systems without Times fonts.
+    family = "Times New Roman" if "Times New Roman" in available else "STIXGeneral"
     mpl.rcParams.update(
         {
             "font.family": "serif",
             "font.serif": [family],
             "mathtext.fontset": "cm",
+            "text.usetex": False,
             "font.size": 9,
             "axes.labelsize": 9,
             "axes.titlesize": 8,

@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import matplotlib as mpl
 import numpy as np
 import yaml
 from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -114,6 +115,7 @@ def main():
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
+    mpl.rcParams["text.usetex"] = False
     base, out = args.data_dir.resolve(), args.output_dir.resolve()
     if out.is_relative_to(base):
         parser.error("Choose an output directory outside the dataset")

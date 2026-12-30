@@ -81,7 +81,8 @@ def main():
         for x0, y0, x1, y1 in group.values():
             for e in [(x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)]:
                 assert any(np.allclose(e, edge, rtol=0, atol=0.001) for edge in edges), e
-    width, height = 249.0, 292.0
+    # Keep the measured panel edges and reserve space for taller tick labels.
+    width, height = (249.0, 292.0) if style["text_font"] == "Times New Roman" else (255.0, 302.0)
     tac_upper = 1.05 * max(
         r["T_AC"] for arm in ["energy", "constraint"] for r in data["pre_threshold"][arm]
     )

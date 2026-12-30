@@ -40,8 +40,11 @@ def read_spectra(inp, comparison):
     return spectra
 
 
-def render_spectra(spectra, out, style):
+def render_spectra(spectra, out, style, text_font):
     width, height, bottom = ARTICLE_COLUMN_WIDTH_PT, 115.0, 27.0
+    # Leave room for the legend and tick labels without changing the axes.
+    if text_font != "Times New Roman":
+        width, height, bottom = width + 6, height + 8, bottom + 4
     left, right = ARTICLE_SPECTRUM_X_PT
     fig = plt.figure(figsize=(width / 72, height / 72))
     ax = fig.add_axes(
@@ -164,7 +167,7 @@ def main():
     spectra = read_spectra(inp, args.comparison)
     check = verify_fields(inp, args.comparison, args.fields_dir, spectra, args.dataset_root)
     fields = plot_fields(inp, args.comparison, out, style, energy_minimum_dir=args.fields_dir)
-    render_spectra(spectra, out, style)
+    render_spectra(spectra, out, style, typography["text_font"])
     record = {
         "simulations_started": 0,
         "cases": list(DESIGNS),

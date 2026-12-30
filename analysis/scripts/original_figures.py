@@ -194,6 +194,10 @@ def read_inputs(root):
 
 
 def canvas(width, height):
+    # STIX and other substitutes have taller two-line labels than Times.
+    if plt.rcParams["font.serif"][0] != "Times New Roman":
+        width += 3
+        height += 9
     return plt.figure(figsize=(width / 72, height / 72), dpi=144)
 
 
@@ -407,6 +411,7 @@ def example(out, ref, groups):
 
 
 def metric_legend(fig, x):
+    width, height = fig.get_size_inches() * 72
     colors = METRIC_COLORS
     seeds = tuple(Line2D([], [], marker="o", ms=4, color=c, alpha=0.55, ls="") for c in colors)
     best = Line2D([], [], marker="o", ms=5, mfc=YELLOW, mec=INK, ls="")
@@ -419,7 +424,7 @@ def metric_legend(fig, x):
         handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
         ncol=2,
         loc="center",
-        bbox_to_anchor=(x / 247, 1 - 183 / 288),
+        bbox_to_anchor=(x / width, 1 - 183 / height),
         fontsize=8,
         handlelength=1.8,
         columnspacing=0.85,
