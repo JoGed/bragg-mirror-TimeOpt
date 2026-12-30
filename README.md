@@ -80,17 +80,13 @@ git clone https://github.com/JoGed/bragg-mirror-TimeOpt.git
 cd bragg-mirror-TimeOpt
 ```
 
-After installing [`uv`](https://docs.astral.sh/uv/getting-started/installation/),
-run the following command in the project folder to set up the Python
-environment and install the dependencies.
+To install the 1D solver and its dependencies, first install
+[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+Then run the following command in the project folder (Linux or WSL).
 
 ```bash
 uv sync --frozen
 ```
-
-We tested these steps on Ubuntu under the Windows Subsystem for Linux (WSL).
-On Windows, run the commands in WSL because the code uses Python’s Unix-only
-[`resource` module](https://docs.python.org/3/library/resource.html) to record memory usage.
 
 To evaluate the saved results, including the 2D reflector data from a
 separate solver, follow the [analysis instructions](analysis/README.md).
