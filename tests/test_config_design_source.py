@@ -19,7 +19,7 @@ def test_default_penalty_weight_is_0p01() -> None:
         "configs/statistics_reflection.yaml",
         "configs/statistics_autocorrelation_constrained.yaml",
         "configs/penalty_sweep_seed84.yaml",
-        "configs/g_fit_seed14.yaml",
+        "examples/tap-long.yaml",
         "configs/reference_periodic.yaml",
         "configs/reference_chirped.yaml",
         "configs/reference_large_periodic.yaml",
@@ -30,12 +30,11 @@ def test_supported_configs_validate(path: str) -> None:
     load_config(path).validate()
 
 
-def test_configs_contains_exactly_the_eight_supported_yaml_files() -> None:
+def test_configs_contains_exactly_the_seven_supported_yaml_files() -> None:
     assert {path.as_posix() for path in Path("configs").rglob("*.yaml")} == {
         "configs/statistics_reflection.yaml",
         "configs/statistics_autocorrelation_constrained.yaml",
         "configs/penalty_sweep_seed84.yaml",
-        "configs/g_fit_seed14.yaml",
         "configs/reference_periodic.yaml",
         "configs/reference_chirped.yaml",
         "configs/reference_large_periodic.yaml",
@@ -46,14 +45,16 @@ def test_configs_contains_exactly_the_eight_supported_yaml_files() -> None:
 def test_supported_iteration_budgets_and_geometry() -> None:
     statistics = load_config("configs/statistics_reflection.yaml")
     sweep = load_config("configs/penalty_sweep_seed84.yaml")
-    g_fit = load_config("configs/g_fit_seed14.yaml")
+    g_fit = load_config("examples/tap-long.yaml")
     assert statistics.optimizer.maxeval + statistics.optimizer.polish_maxeval == 460
     assert sweep.optimizer.maxeval + sweep.optimizer.polish_maxeval == 2000
     assert sweep.outputs.evaluate_thresholded is False
     assert statistics.outputs.evaluate_thresholded is True
     assert g_fit.optimizer.maxeval + g_fit.optimizer.polish_maxeval == 650
-    assert g_fit.grid.n == 4804
-    assert g_fit.geometry.slab_i1 - g_fit.geometry.slab_i0 == 3440
+    assert g_fit.design.random_seed == 84
+    assert g_fit.grid.t_steps == 800000
+    assert g_fit.grid.n == 2402
+    assert g_fit.geometry.slab_i1 - g_fit.geometry.slab_i0 == 1720
     assert (g_fit.geometry.slab_i1 - g_fit.geometry.slab_i0) * g_fit.grid.dx == pytest.approx(17.2e-6)
 
 

@@ -8,8 +8,11 @@ from pathlib import Path
 
 import pytest
 from scripts.metric_summary import (
+    REFERENCE_DIR,
     SUPPLEMENT_COLUMNS,
+    SUPPLEMENT_GROUPS,
     SUPPLEMENT_RUN_DIRS,
+    _display_value,
     _write_csv,
     check_reproduction_rows,
     check_supplement_rows,
@@ -28,6 +31,12 @@ from grating.config import RunConfig
 def test_supplement_root_resolves_every_documented_run_directory() -> None:
     default = parse_args(["supplement"])
     archived = parse_args(["supplement", "--root", "output/publication"])
+    assert len(SUPPLEMENT_RUN_DIRS) == 3
+    assert default.output_dir == Path("output/ensemble-sweep")
+    for flag in ("--check", "--check-reproduction"):
+        assert parse_args(["supplement", flag]).output_dir == REFERENCE_DIR
+    with pytest.raises(SystemExit):
+        parse_args(["supplement", "--output-dir", str(REFERENCE_DIR)])
     for attribute, name in SUPPLEMENT_RUN_DIRS.items():
         assert getattr(default, attribute) == Path("output") / name
         assert getattr(archived, attribute) == Path("output/publication") / name
@@ -52,7 +61,6 @@ def _write_run(
     thresholded_t_ac: float = 1.01,
     pre_mnd: float = 0.3,
     alpha: float | None = None,
-    thresholded_only: bool = False,
     include_thresholded: bool = True,
 ) -> None:
     evaluations = {}
@@ -66,16 +74,15 @@ def _write_run(
                 "M_nd_percent": 0.0,
             }
         }
-    if not thresholded_only:
-        evaluations["pre_threshold"] = {
-            "metrics": {
-                "objective": pre_eta_r,
-                "eta_r": pre_eta_r,
-                "eta_t": 1.0 - pre_eta_r,
-                "T_AC": pre_t_ac,
-                "M_nd_percent": pre_mnd,
-            }
+    evaluations["pre_threshold"] = {
+        "metrics": {
+            "objective": pre_eta_r,
+            "eta_r": pre_eta_r,
+            "eta_t": 1.0 - pre_eta_r,
+            "T_AC": pre_t_ac,
+            "M_nd_percent": pre_mnd,
         }
+    }
     run_dir.mkdir(parents=True)
     (run_dir / "summary.json").write_text(
         json.dumps({"schema_version": 1, "evaluations": evaluations}),
@@ -133,49 +140,76 @@ def _supplement_fixture(tmp_path: Path) -> argparse.Namespace:
             thresholded_eta_r=0.805 - 0.2 * alpha,
             pre_t_ac=1.0 - 0.5 * alpha,
             alpha=alpha,
-            include_thresholded=False,
         )
-    parent = tmp_path / "g_parent"
-    reconstruction = tmp_path / "g_reconstruction"
-    _write_run(parent, pre_eta_r=0.97, thresholded_eta_r=0.978, thresholded_t_ac=1.047)
-    _write_run(
-        reconstruction,
-        pre_eta_r=0.0,
-        thresholded_eta_r=0.973,
-        thresholded_t_ac=1.043,
-        thresholded_only=True,
-    )
     return argparse.Namespace(
+        root=tmp_path,
         reflection_dir=reflection,
         constrained_dir=constrained,
         penalty_dir=penalty,
-        g_optimization_dir=parent,
-        g_parent_dir=parent,
-        g_reconstruction_dir=reconstruction,
     )
 
 
 def test_supplement_generation_and_check_are_deterministic(tmp_path) -> None:
     args = _supplement_fixture(tmp_path)
     run_rows, supplement_rows = collect_supplement_metrics(args)
-    assert len(run_rows) == 415  # 200 paired ensembles, 10 pre-threshold penalties, and five G provenance rows
-    assert {row["variant"] for row in run_rows if row["result_group"] == "penalty_sweep"} == {"pre_threshold"}
-    assert len(supplement_rows) == 96
+    assert len(run_rows) == 420
+    assert all(not Path(row["source_summary"]).is_absolute() for row in run_rows)
+    penalty = [row for row in run_rows if row["result_group"] == "penalty_sweep"]
+    assert len(penalty) == 20
+    assert {row["variant"] for row in penalty} == {"pre_threshold", "thresholded"}
+    assert len(supplement_rows) == 92
+    assert {row["result_group"] for row in supplement_rows} == SUPPLEMENT_GROUPS
+    assert {row["variant"] for row in supplement_rows if row["result_group"] == "penalty_sweep"} == {"pre_threshold"}
     assert "Seed 84 comparison" in render_supplement_markdown(supplement_rows)
 
     expected = tmp_path / "paper_metrics.csv"
-    _write_csv(expected, SUPPLEMENT_COLUMNS, supplement_rows)
+    other = [dict(supplement_rows[0], result_group="comparison", case=f"case_{n}") for n in range(120)]
+    rows = other + copy.deepcopy(supplement_rows)
+    _write_csv(expected, SUPPLEMENT_COLUMNS, rows)
     assert check_supplement_rows(supplement_rows, expected) == []
+    assert check_reproduction_rows(supplement_rows, expected) == ([], [])
 
-    rows = list(csv.DictReader(expected.open(encoding="utf-8", newline="")))
+    rows = list(reversed(rows))
     rows[0]["paper_display"] = "9.9999"
-    with expected.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=SUPPLEMENT_COLUMNS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    _write_csv(expected, SUPPLEMENT_COLUMNS, rows)
     differences = check_supplement_rows(supplement_rows, expected)
     assert len(differences) == 1
     assert "expected 9.9999" in differences[0]
+
+
+@pytest.mark.parametrize("defect", ["missing", "extra", "duplicate"])
+def test_subset_checks_reject_incomplete_or_ambiguous_reference(tmp_path, defect) -> None:
+    _, actual = collect_supplement_metrics(_supplement_fixture(tmp_path))
+    rows = actual.copy()
+    if defect == "missing":
+        rows.pop()
+    elif defect == "extra":
+        rows.append(dict(rows[0], case="unrecognized"))
+    else:
+        rows.append(rows[0])
+    expected = tmp_path / "paper_metrics.csv"
+    _write_csv(expected, SUPPLEMENT_COLUMNS, rows)
+    assert len(check_supplement_rows(actual, expected)) == 1
+    failures, advisories = check_reproduction_rows(actual, expected)
+    assert len(failures) == 1
+    assert advisories == []
+
+
+def test_sweep_uses_all_coefficients_and_all_available_states(tmp_path) -> None:
+    args = _supplement_fixture(tmp_path)
+    run = args.penalty_dir / "alpha_1"
+    run.rename(tmp_path / "excluded")
+    with pytest.raises(ValueError, match="exactly one run"):
+        collect_supplement_metrics(args)
+    _write_run(run, pre_eta_r=0.70, thresholded_eta_r=0.71, alpha=1, include_thresholded=False)
+    runs, rows = collect_supplement_metrics(args)
+    assert len(rows) == 92
+    assert len(runs) == 419
+    assert [r["variant"] for r in runs if r["run_id"] == "alpha_1"] == ["pre_threshold"]
+    run.rename(tmp_path / "continuous")
+    _write_run(run, pre_eta_r=0.70, thresholded_eta_r=float("nan"), alpha=1)
+    with pytest.raises(ValueError, match="thresholded metrics"):
+        collect_supplement_metrics(args)
 
 
 def test_reproduction_check_reports_cycle_sensitive_penalty_differences(tmp_path) -> None:
@@ -196,6 +230,7 @@ def test_reproduction_check_reports_cycle_sensitive_penalty_differences(tmp_path
     assert failures == []
     assert len(advisories) == 1
     assert "alpha=0.5" in advisories[0]
+    assert check_supplement_rows(actual, expected) == advisories
 
     stable = next(
         row
@@ -210,16 +245,58 @@ def test_reproduction_check_reports_cycle_sensitive_penalty_differences(tmp_path
     assert len(advisories) == 1
 
 
-def test_checked_supplement_markdown_is_generated_from_csv() -> None:
-    with Path("supplement/paper_metrics.csv").open(encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    normalized = [
-        {
-            **row,
-            "value": float(row["value"]),
-        }
-        for row in rows
-    ]
-    expected = render_supplement_markdown(normalized)
-    assert Path("supplement/paper_metrics.md").read_text(encoding="utf-8") == expected
-    assert len(rows) == 96
+def test_checked_reference_contains_complete_renderable_subset() -> None:
+    with (REFERENCE_DIR / "paper_metrics.csv").open(encoding="utf-8", newline="") as handle:
+        rows = [row for row in csv.DictReader(handle) if row["result_group"] in SUPPLEMENT_GROUPS]
+    assert len(rows) == 92
+    assert check_supplement_rows(rows, REFERENCE_DIR / "paper_metrics.csv") == []
+    markdown = render_supplement_markdown(rows)
+    for row in rows:
+        assert row["paper_display"] == _display_value(row["result_group"], float(row["value"]))
+        assert row["paper_display"] in markdown
+
+
+def test_repository_tables_cover_the_saved_designs() -> None:
+    with (REFERENCE_DIR / "paper_metrics.csv").open(newline="", encoding="utf-8") as f:
+        summary = list(csv.DictReader(f))
+    with (REFERENCE_DIR / "run_metrics.csv").open(newline="", encoding="utf-8") as f:
+        runs = list(csv.DictReader(f))
+    assert len(runs) == 1501
+    assert len(summary) == 241
+    markdown = (REFERENCE_DIR / "paper_metrics.md").read_text(encoding="utf-8")
+    assert all(row["paper_display"] in markdown for row in summary)
+    for row in runs:
+        assert all(not Path(row[key]).is_absolute() for key in ("source_summary", "source_spectrum"))
+    for arm in ("energy", "constraint", "penalty", "derivative", "asw"):
+        comparison = [r for r in runs if r["result_group"] == "comparison" and r["case"] == arm]
+        assert sorted((r["variant"], int(r["seed"])) for r in comparison) == [
+            (variant, seed) for variant in ("pre_threshold", "thresholded") for seed in range(100)
+        ]
+        for row in summary:
+            if row["result_group"] == "comparison" and row["case"] == arm:
+                values = sorted(float(r[row["metric"]]) for r in comparison if r["variant"] == "pre_threshold")
+                expected = sum(values) / 100 if row["statistic"] == "mean" else (values[49] + values[50]) / 2
+                assert float(row["value"]) == pytest.approx(expected, rel=1e-12, abs=1e-14)
+
+
+def test_repository_long_grating_is_the_binary_design_and_source_grid_fit() -> None:
+    with (REFERENCE_DIR / "run_metrics.csv").open(newline="", encoding="utf-8") as f:
+        long_runs = [row for row in csv.DictReader(f) if row["result_group"].startswith("long_")]
+    assert len(long_runs) == 13
+    assert {row["seed"] for row in long_runs} == {"84"}
+    endpoints = {
+        r["case"]: r for r in long_runs if r["variant"] == "thresholded" and r["result_group"] == "long_refined"
+    }
+    with (REFERENCE_DIR / "paper_metrics.csv").open(newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["result_group"] == "long_grating"]
+    assert {r["case"]: r["paper_display"] for r in rows if r["metric"] == "eta_r"} == {
+        "energy": "0.9660",
+        "penalty": "0.9761",
+        "fit": "0.9711",
+    }
+    for row in rows:
+        run = endpoints[row["case"]]
+        assert float(run["dx_nm"]) == pytest.approx(2.5)
+        assert int(run["time_steps"]) == 6400000
+        if row["metric"] in run:
+            assert float(row["value"]) == pytest.approx(float(run[row["metric"]]), rel=1e-12, abs=1e-14)

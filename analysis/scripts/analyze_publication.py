@@ -167,7 +167,7 @@ def save_figure(fig, output, name):
     plt.close(fig)
 
 
-def figures(output, spectra, scalar_rows, threshold_rows, auxiliary, large_spectra):
+def figures(output, spectra, scalar_rows, threshold_rows, auxiliary):
     colors = {"energy": "#0072B2", "ac_constraint": "#D55E00"}
     from scientific_notation import AC_CONSTRAINT, ETA, MAX_ETA, TAC
 
@@ -265,18 +265,6 @@ def figures(output, spectra, scalar_rows, threshold_rows, auxiliary, large_spect
             title="Archived penalty sweep, seed 84",
         )
         save_figure(fig, output, "penalty_tradeoff")
-    if large_spectra:
-        fig, ax = plt.subplots(figsize=(6.5, 3.5))
-        for label, (f, r) in large_spectra.items():
-            ax.plot(f / 1e12, r, label=label, lw=1.2)
-        ax.set(
-            xlabel="Frequency (THz)",
-            ylabel="Recorded reflectance",
-            ylim=(0, 1.03),
-            title="Archived long grating and geometric reconstruction",
-        )
-        ax.legend(fontsize=8)
-        save_figure(fig, output, "long_grating_reconstruction")
 
 
 def check_publication_table(scalar_rows, stats, table_path=None):
@@ -548,11 +536,9 @@ def analyze(args):
                     "max_absolute_change": float(np.max(np.abs(differences))),
                 }
             )
-    auxiliary, inventory, unmatched_long_controls, large_spectra = [], [], [], {}
-    for summary_path in sorted(root.rglob("summary.json")):
+    auxiliary, inventory = [], []
+    for summary_path in sorted((root / "penalty_sweep_seed84").rglob("summary.json")):
         rel = summary_path.relative_to(root)
-        if rel.parts[0] in ENSEMBLES.values():
-            continue
         summary = inputs.json(rel)
         cfg = (
             inputs.config(rel.parent / "run.yaml")
@@ -583,35 +569,6 @@ def analyze(args):
                     **{k: m.get(k) for k in SCALAR_KEYS},
                 }
             )
-        ac = conf.get("autocorrelation", {})
-        mode = conf.get("objective", {}).get("mode")
-        energy_only = not ac.get("constraint", False) and (
-            mode == "eta_r" or (mode == "eta_r_t_ac_penalty" and alpha == 0)
-        )
-        if (
-            summary.get("run_type") == "optimization"
-            and conf.get("grid", {}).get("n", 0) > 1000
-            and energy_only
-        ):
-            unmatched_long_controls.append(str(rel.parent))
-        if str(rel.parent) in ("g_fit_seed14", "g_fit_seed14_reconstructed"):
-            variant = (
-                "thresholded"
-                if "thresholded" in summary["evaluations"]
-                else next(iter(summary["evaluations"]))
-            )
-            data = inputs.npz(
-                rel.parent / variant / "reflectance_frequency.npz",
-                ["frequency_hz", "reflectance_f", "trusted_incident_mask"],
-            )
-            f, r = data["frequency_hz"], data["reflectance_f"]
-            keep = data["trusted_incident_mask"].astype(bool) & (f >= f0 * 0.8) & (f <= f0 * 1.2)
-            large_spectra[
-                "Optimized parent"
-                if str(rel.parent) == "g_fit_seed14"
-                else "Geometric reconstruction"
-            ] = (f[keep], r[keep])
-    # "Absent" is limited to this archive inventory, never a claim about other storage.
     result = {
         "schema_version": 1,
         "evidence_type": "postprocessing of archived outputs; no new FDTD or optimization",
@@ -646,14 +603,10 @@ def analyze(args):
             scalar_rows, stats, getattr(args, "table_rows", None)
         ),
         "auxiliary_inventory": inventory,
-        "long_energy_only_optimization_candidates": unmatched_long_controls,
         "limitations": [
             "Saved spectra do not establish time or mesh convergence, or resolve features narrower than the finite record.",
             "Bootstrap intervals describe this paired initial-density ensemble; they are not universal performance guarantees.",
             "Fractions integrate a linear model between recorded bins; interpolation does not create spectral resolution.",
-            "No directly matched long-grating energy-only control identified in the supplied archive."
-            if not unmatched_long_controls
-            else "Long control candidates require configuration matching.",
         ],
     }
     write_csv(output / "scalars.csv", scalar_rows)
@@ -676,7 +629,7 @@ def analyze(args):
         + "\n"
     )
     if args.plots:
-        figures(output, spectra, scalar_rows, threshold_rows, auxiliary, large_spectra)
+        figures(output, spectra, scalar_rows, threshold_rows, auxiliary)
         dossier(output, result)
     print(
         json.dumps(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Summarize canonical runs and generate the paper's scalar supplement."""
+"""Summarize canonical runs or verify the 100 paired starts and seed 84 penalty sweep."""
 
 from __future__ import annotations
 
@@ -24,10 +24,9 @@ SUPPLEMENT_RUN_DIRS = {
     "reflection_dir": "statistics_reflection",
     "constrained_dir": "statistics_autocorrelation_constrained",
     "penalty_dir": "penalty_sweep_seed84",
-    "g_optimization_dir": "g_fit_seed14",
-    "g_parent_dir": "g_fit_seed14_rerun",
-    "g_reconstruction_dir": "g_fit_seed14_reconstructed",
 }
+SUPPLEMENT_GROUPS = {"ensemble", "threshold_change", "seed84", "penalty_sweep"}
+REFERENCE_DIR = Path(__file__).resolve().parents[1] / "supplement"
 RUN_COLUMNS = (
     "result_group",
     "case",
@@ -73,6 +72,7 @@ def load_metrics(run_dir: str | Path) -> dict[str, Any]:
     evaluations = summary["evaluations"]
     result: dict[str, Any] = {
         "run_dir": str(run_root(run_dir)),
+        "has_binary": "thresholded" in evaluations,
         "summary_path": str(summary_path),
         "summary_sha256": _sha256(summary_path),
     }
@@ -160,13 +160,15 @@ def _run_rows_for_record(
     run_id: str,
     seed: int | None = None,
     alpha: float | None = None,
-    variants: tuple[str, ...] = VARIANTS,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    for variant in variants:
-        metrics = record[variant]
-        if all(metrics.get(metric) is None for metric in ("eta_r", "T_AC", "M_nd_percent")):
+    for variant in VARIANTS:
+        # The Fig. 5 recipe uses only the continuous density. Archived runs also saved binary designs.
+        if result_group == "penalty_sweep" and variant == "thresholded" and not record["has_binary"]:
             continue
+        metrics = record[variant]
+        if any(metrics.get(metric) is None for metric in METRICS):
+            raise ValueError(f"Missing or non-finite {variant} metrics in {record['summary_path']}")
         rows.append(
             {
                 "result_group": result_group,
@@ -263,7 +265,7 @@ def _ensemble_supplement_rows(case: str, summary: dict[str, Any]) -> list[dict[s
 
 
 def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Extract all scalar rows used by the paper and its supplement."""
+    """Collect 420 evaluations and 92 scalar rows for the paired ensembles and sweep."""
     ensemble_inputs = (
         ("reflection", Path(args.reflection_dir)),
         ("autocorrelation_constrained", Path(args.constrained_dir)),
@@ -273,12 +275,10 @@ def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str,
     ensemble_summaries: dict[str, dict[str, Any]] = {}
     for case, path in ensemble_inputs:
         summary = summarize_statistics_dir(path)
-        if len(summary["records"]) != 100:
-            raise RuntimeError(
-                f"{path} contains {len(summary['records'])} valid seeds; the paper requires exactly 100."
-            )
+        seeds = [record["seed"] for record in summary["records"]]
+        if summary["failures"] or seeds != list(range(100)):
+            raise ValueError(f"{path} must contain one valid run for each seed from 0 to 99.")
         ensemble_summaries[case] = summary
-        supplement_rows.extend(_ensemble_supplement_rows(case, summary))
         for record in summary["records"]:
             run_rows.extend(
                 _run_rows_for_record(
@@ -289,6 +289,8 @@ def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str,
                     seed=int(record["seed"]),
                 )
             )
+
+        supplement_rows.extend(_ensemble_supplement_rows(case, summary))
 
     for case, summary in ensemble_summaries.items():
         seed84 = next(record for record in summary["records"] if record["seed"] == 84)
@@ -305,10 +307,16 @@ def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str,
                 )
             )
 
-    for alpha, path in discover_penalty_runs(args.penalty_dir):
+    sweep = [
+        (alpha, path)
+        for alpha, path in discover_penalty_runs(args.penalty_dir)
+        if np.isclose(alpha, SUPPLEMENT_ALPHAS, rtol=0.0, atol=1e-12).any()
+    ]
+    alphas = [alpha for alpha, _ in sweep]
+    if len(alphas) != len(SUPPLEMENT_ALPHAS) or not np.allclose(alphas, SUPPLEMENT_ALPHAS, rtol=0.0, atol=1e-12):
+        raise ValueError(f"{args.penalty_dir} must contain exactly one run for each value in {SUPPLEMENT_ALPHAS}.")
+    for alpha, path in sweep:
         record = load_metrics(path)
-        if not any(np.isclose(alpha, expected, rtol=0.0, atol=1e-12) for expected in SUPPLEMENT_ALPHAS):
-            continue
         run_rows.extend(
             _run_rows_for_record(
                 record,
@@ -317,7 +325,6 @@ def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str,
                 run_id=path.name,
                 seed=84,
                 alpha=alpha,
-                variants=("pre_threshold",),
             )
         )
         for metric in METRICS:
@@ -333,39 +340,12 @@ def collect_supplement_metrics(args: argparse.Namespace) -> tuple[list[dict[str,
                 )
             )
 
-    optimization_path = Path(args.g_optimization_dir)
-    optimization_record = load_metrics(optimization_path)
-    run_rows.extend(
-        _run_rows_for_record(
-            optimization_record,
-            result_group="g_fit",
-            case="optimized_parent_optimization",
-            run_id=optimization_path.name,
-            seed=14,
-            alpha=0.01,
-        )
-    )
-
-    for case, path in (
-        ("optimized_parent", Path(args.g_parent_dir)),
-        ("G_reconstruction", Path(args.g_reconstruction_dir)),
-    ):
-        record = load_metrics(path)
-        run_rows.extend(
-            _run_rows_for_record(record, result_group="g_fit", case=case, run_id=path.name, seed=14, alpha=0.01)
-        )
-        for metric in ("eta_r", "T_AC"):
-            supplement_rows.append(
-                _supplement_row(
-                    "g_fit",
-                    case,
-                    "thresholded",
-                    "value",
-                    metric,
-                    float(record["thresholded"][metric]),
-                    selection="thresholded FDTD evaluation",
-                )
-            )
+    # Make the exported provenance portable when reading a complete archive.
+    root = args.root.resolve()
+    for row in run_rows:
+        path = Path(row["source_summary"]).resolve()
+        if path.is_relative_to(root):
+            row["source_summary"] = path.relative_to(root).as_posix()
     return run_rows, supplement_rows
 
 
@@ -396,14 +376,12 @@ def render_supplement_markdown(supplement_rows: list[dict[str, Any]]) -> str:
         return lookup[(group, case, variant, statistic, metric)]
 
     lines = [
-        "# Scalar results supplement",
+        "# 100 paired starts and the seed 84 penalty sweep",
         "",
-        "These tables are generated from normalized `summary.json` artifacts by",
-        "`scripts/metric_summary.py supplement`. `paper_metrics.csv` is the normalized",
-        "machine-readable form, `paper_metrics.pdf` provides a nicely readable PDF,",
-        "and `run_metrics.csv` contains every contributing run.",
-        "This checked snapshot was regenerated from the canonical DTU publication reruns;",
-        "their source paths and summary hashes are recorded in `run_metrics.csv`.",
+        "This subset covers the two 100-start ensembles and the ten penalty coefficients for seed 84.",
+        "The 92 scalar results in `paper_metrics.csv` include the pre-threshold penalty sweep.",
+        "`run_metrics.csv` lists all available evaluations, with summary paths relative to",
+        "`--root` for runs in that tree, and the SHA-256 digest of each summary.",
         "",
         "## Ensemble statistics",
         "",
@@ -472,32 +450,19 @@ def render_supplement_markdown(supplement_rows: list[dict[str, Any]]) -> str:
         for case in penalty_cases
     ]
     lines.extend(_markdown_table(["alpha", "eta_r", "T_AC", "M_nd (%)"], penalty_rows))
-    lines.extend(["", "## G-fit reconstruction", ""])
-    g_rows = [
-        [
-            case,
-            value("g_fit", case, "thresholded", "value", "eta_r"),
-            value("g_fit", case, "thresholded", "value", "T_AC"),
-        ]
-        for case in ("optimized_parent", "G_reconstruction")
-    ]
-    lines.extend(_markdown_table(["Design", "eta_r", "T_AC"], g_rows))
     lines.extend(
         [
             "",
             "## Selection rules",
             "",
             "- Ensemble means and medians are evaluated independently for each metric and variant.",
-            "- Best and worst runs are selected by thresholded `eta_r`; both variants come from that same run.",
+            "- Best and worst runs are selected by thresholded `eta_r`. Both variants come from the same run.",
             "- Thresholding changes are paired within each seed and use absolute differences.",
-            "- Seed 84 and penalty-sweep tables use a fresh forward evaluation of the saved pre-threshold density.",
-            "- The penalty sweep has no thresholded comparison; all runs reached the 2000-iteration limit, and the",
-            "  alpha >= 0.2 tail retains a persistent MMA oscillation rather than satisfying a convergence criterion.",
-            "  Exact terminal values in this oscillating tail can depend on floating-point summation order across",
-            "  platforms, so independent reruns should reproduce the trade-off rather than each endpoint exactly.",
-            "- `M_nd_percent` is a pointwise functional of density and reflects small density differences more",
-            "  directly than the integrated `eta_r` and `T_AC` responses; it should be interpreted at low precision.",
-            "- The G-fit table uses thresholded parent and reconstructed FDTD evaluations.",
+            "- The seed 84 comparison and the penalty table report evaluations of the saved pre-threshold densities.",
+            "- The archived penalty runs reached the 2,000-iteration limit. For alpha >= 0.2 the MMA iterates",
+            "  still oscillated, so terminal values can depend on floating-point summation order across platforms.",
+            "- `M_nd_percent` is a pointwise functional of density. Small differences in density can affect it more",
+            "  directly than the integrated `eta_r` and `T_AC` responses. Interpret it at low precision.",
             "",
         ]
     )
@@ -509,46 +474,27 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def check_supplement_rows(actual: list[dict[str, Any]], expected_path: Path) -> list[str]:
-    """Return differences at the precision displayed by the scalar supplement."""
-    expected = _read_csv(expected_path)
+def _compare_rows(
+    actual: list[dict[str, Any]], expected_path: Path, *, allow_penalty_advisories: bool
+) -> tuple[list[str], list[str]]:
+    """Compare the ensemble and sweep subset of a potentially larger reference table."""
     key_fields = ("result_group", "case", "variant", "statistic", "metric")
-    expected_by_key = {tuple(row[field] for field in key_fields): row for row in expected}
-    actual_by_key = {tuple(str(row[field]) for field in key_fields): row for row in actual}
-    differences: list[str] = []
-    for key in sorted(expected_by_key.keys() | actual_by_key.keys()):
-        if key not in expected_by_key:
-            differences.append(f"unexpected row: {key}")
-            continue
-        if key not in actual_by_key:
-            differences.append(f"missing row: {key}")
-            continue
-        expected_row = expected_by_key[key]
-        actual_row = actual_by_key[key]
-        if actual_row["paper_display"] != expected_row["paper_display"]:
-            delta = float(actual_row["value"]) - float(expected_row["value"])
-            differences.append(
-                f"{key}: expected {expected_row['paper_display']}, got {actual_row['paper_display']} "
-                f"(full-precision delta {delta:+.6e})"
-            )
-    return differences
-
-
-def check_reproduction_rows(actual: list[dict[str, Any]], expected_path: Path) -> tuple[list[str], list[str]]:
-    """Separate stable-result failures from documented penalty advisories.
-
-    Penalty runs with alpha >= 0.2 terminate inside a persistent MMA cycle, so
-    their exact endpoint is sensitive to floating-point summation order.  The
-    density-derived ``M_nd_percent`` is also intentionally treated at low
-    precision throughout the penalty sweep.  Differences in those rows remain
-    visible but do not make an otherwise valid cross-platform rerun fail.
-    """
-    expected = _read_csv(expected_path)
-    key_fields = ("result_group", "case", "variant", "statistic", "metric")
-    expected_by_key = {tuple(row[field] for field in key_fields): row for row in expected}
-    actual_by_key = {tuple(str(row[field]) for field in key_fields): row for row in actual}
     failures: list[str] = []
     advisories: list[str] = []
+
+    def index(rows: list[dict[str, Any]], label: str) -> dict[tuple[str, ...], dict[str, Any]]:
+        by_key = {}
+        for row in rows:
+            if row["result_group"] not in SUPPLEMENT_GROUPS:
+                continue
+            key = tuple(str(row[field]) for field in key_fields)
+            if key in by_key:
+                failures.append(f"duplicate {label} row: {key}")
+            by_key[key] = row
+        return by_key
+
+    expected_by_key = index(_read_csv(expected_path), "reference")
+    actual_by_key = index(actual, "extracted")
     for key in sorted(expected_by_key.keys() | actual_by_key.keys()):
         if key not in expected_by_key:
             failures.append(f"unexpected row: {key}")
@@ -568,11 +514,22 @@ def check_reproduction_rows(actual: list[dict[str, Any]], expected_path: Path) -
         alpha = (
             float(actual_row["case"].removeprefix("alpha=")) if actual_row["result_group"] == "penalty_sweep" else None
         )
-        if alpha is not None and (alpha >= 0.2 or actual_row["metric"] == "M_nd_percent"):
+        if allow_penalty_advisories and alpha is not None and (alpha >= 0.2 or actual_row["metric"] == "M_nd_percent"):
             advisories.append(difference)
         else:
             failures.append(difference)
     return failures, advisories
+
+
+def check_supplement_rows(actual: list[dict[str, Any]], expected_path: Path) -> list[str]:
+    """Check all paired-ensemble and penalty-sweep rows at displayed precision."""
+    failures, _ = _compare_rows(actual, expected_path, allow_penalty_advisories=False)
+    return failures
+
+
+def check_reproduction_rows(actual: list[dict[str, Any]], expected_path: Path) -> tuple[list[str], list[str]]:
+    """Report differences in oscillating endpoints and sweep M_nd_percent as advisories."""
+    return _compare_rows(actual, expected_path, allow_penalty_advisories=True)
 
 
 def _print_run_summary(path: Path) -> None:
@@ -616,35 +573,38 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     commands = parser.add_subparsers(dest="command", required=True)
     runs = commands.add_parser("runs", help="Print metrics for runs or seed ensembles.")
     runs.add_argument("run_dirs", nargs="+", type=Path)
-    supplement = commands.add_parser("supplement", help="Generate or verify the complete scalar supplement.")
+    supplement = commands.add_parser("supplement", help="Verify or export 100 paired starts and the seed 84 sweep.")
     supplement.add_argument(
         "--root",
         type=Path,
         default=Path("output"),
-        help=(
-            "Directory holding the canonical run trees. Use the default when reproducing the runs "
-            "documented in REPRODUCING.md, or --root output/publication for the archived canonical data."
-        ),
+        help="Run tree, e.g. <dataset>/original/output/publication. Defaults to output.",
     )
     supplement.add_argument("--reflection-dir", type=Path, default=None)
     supplement.add_argument("--constrained-dir", type=Path, default=None)
     supplement.add_argument("--penalty-dir", type=Path, default=None)
-    supplement.add_argument("--g-optimization-dir", type=Path, default=None)
-    supplement.add_argument("--g-parent-dir", type=Path, default=None)
-    supplement.add_argument("--g-reconstruction-dir", type=Path, default=None)
-    supplement.add_argument("--output-dir", type=Path, default=Path("supplement"))
     supplement.add_argument(
-        "--check", action="store_true", help="Verify against output-dir/paper_metrics.csv without writing."
+        "--output-dir",
+        type=Path,
+        help="Write the subset to this directory (default output/ensemble-sweep). "
+        "In check mode read paper_metrics.csv here (default repository supplement directory).",
     )
-    supplement.add_argument(
+    checks = supplement.add_mutually_exclusive_group()
+    checks.add_argument("--check", action="store_true", help="Verify the 92 scalar values without writing.")
+    checks.add_argument(
         "--check-reproduction",
         action="store_true",
-        help="Check stable rerun values while reporting cycle-sensitive penalty endpoints as advisories.",
+        help="Verify the subset without writing. Report cycle-sensitive endpoints and sweep M_nd_percent as advisories.",
     )
     args = parser.parse_args(argv)
-    if args.command == "supplement" and args.check and args.check_reproduction:
-        parser.error("--check and --check-reproduction are mutually exclusive")
-    return args if args.command != "supplement" else resolve_run_dirs(args)
+    if args.command == "runs":
+        return args
+    checking = args.check or args.check_reproduction
+    if args.output_dir is None:
+        args.output_dir = REFERENCE_DIR if checking else Path("output/ensemble-sweep")
+    if not checking and args.output_dir.resolve() == REFERENCE_DIR.resolve():
+        parser.error("Choose an output directory outside the repository supplement for the ensemble and sweep subset.")
+    return resolve_run_dirs(args)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -654,6 +614,7 @@ def main(argv: list[str] | None = None) -> None:
             _print_run_summary(path)
         return
     run_rows, supplement_rows = collect_supplement_metrics(args)
+    scope = "100 paired starts and seed 84 penalty sweep"
     if args.check_reproduction:
         failures, advisories = check_reproduction_rows(supplement_rows, args.output_dir / "paper_metrics.csv")
         for advisory in advisories:
@@ -661,10 +622,10 @@ def main(argv: list[str] | None = None) -> None:
         if failures:
             for failure in failures:
                 CONSOLE.print(f"[red]{failure}[/red]")
-            raise SystemExit(f"Reproduction verification failed with {len(failures)} stable-result difference(s).")
+            raise SystemExit(f"{scope} verification failed with {len(failures)} stable-result difference(s).")
         CONSOLE.print(
-            "[green]Stable results match the checked scalar supplement at displayed precision; "
-            f"reported {len(advisories)} cycle-sensitive or low-precision penalty difference(s).[/green]"
+            f"[green]Stable values for the {scope} match at displayed precision. "
+            f"Reported {len(advisories)} cycle-sensitive or low-precision penalty difference(s).[/green]"
         )
         return
     if args.check:
@@ -672,15 +633,15 @@ def main(argv: list[str] | None = None) -> None:
         if differences:
             for difference in differences:
                 CONSOLE.print(f"[red]{difference}[/red]")
-            raise SystemExit(f"Scalar supplement verification failed with {len(differences)} difference(s).")
+            raise SystemExit(f"{scope} verification failed with {len(differences)} difference(s).")
         CONSOLE.print(
-            "[green]All extracted values match the checked-in scalar supplement at displayed precision.[/green]"
+            f"[green]All {len(supplement_rows)} scalar values for the {scope} match at displayed precision.[/green]"
         )
         return
     _write_csv(args.output_dir / "run_metrics.csv", RUN_COLUMNS, run_rows)
     _write_csv(args.output_dir / "paper_metrics.csv", SUPPLEMENT_COLUMNS, supplement_rows)
     (args.output_dir / "paper_metrics.md").write_text(render_supplement_markdown(supplement_rows), encoding="utf-8")
-    CONSOLE.print(f"[green]Saved scalar supplement to {args.output_dir.resolve()}[/green]")
+    CONSOLE.print(f"[green]Saved the subset for the {scope} to {args.output_dir.resolve()}[/green]")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 # Evaluating the simulation and optimization results
 
-Download `ac-inverse-design-data-v2.zip` from
+Download `Grating-mirror-TimeOpt-data-v2.zip` from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738).
-The ZIP file has a size of 14,406,362,402 bytes and the SHA-256 checksum
-`9fce3e3a0e8be2e0e430e99085f72936f219586767340992de4cc130933044ed`.
+The ZIP file has a size of 14,406,362,406 bytes and the SHA-256 checksum
+`0440ad019e91814ec9313a1f6d94d1b15367e3cb44e8d05890bc0c67768b2e35`.
 
 After extracting the data, run the following commands from this directory.
 
@@ -11,6 +11,23 @@ After extracting the data, run the following commands from this directory.
 export DATA=/absolute/path/to/extracted-data
 uv sync --frozen --python 3.12
 uv run --no-sync python reproduce.py --data-dir "$DATA" --output-dir ../output/paper
+```
+
+## Metric tables
+
+The command above generates the tables in `../output/paper/metrics/`.
+[`paper_metrics.csv`](../supplement/paper_metrics.csv) contains the scalar
+results at full precision and the values displayed in the
+[PDF](../supplement/paper_metrics.pdf) and [Markdown](../supplement/paper_metrics.md)
+tables. [`run_metrics.csv`](../supplement/run_metrics.csv) gives the individual
+evaluations, the source files and their SHA-256 checksums. The paths in
+this table are relative to the extracted data directory.
+
+To typeset the tables, run the following command with
+[Tectonic](https://tectonic-typesetting.github.io/).
+
+```bash
+tectonic ../output/paper/metrics/paper_metrics.tex
 ```
 
 ## Bragg gratings
@@ -76,8 +93,8 @@ To evaluate only the long grating, for example, run
 uv run --no-sync python reproduce.py --data-dir "$DATA" --output-dir ../output/paper --only fig6-values
 ```
 
-The other options are `original-analysis`, `original-values`, `comparison`
-and `evidence`. To generate plots as well, add `--plots`. The plotting
+The other options are `original-analysis`, `original-values`, `comparison`,
+`evidence` and `metrics`. To generate plots as well, add `--plots`. The plotting
 scripts use Times New Roman, Nimbus Roman or Liberation Serif. Fig. 1 is
 an adapted illustration from the reference cited in the paper.
 

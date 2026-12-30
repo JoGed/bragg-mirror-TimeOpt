@@ -91,7 +91,152 @@ penalty_sweep,alpha=0.8,pre_threshold,value,M_nd_percent,39.498245037584695,%,se
 penalty_sweep,alpha=1,pre_threshold,value,eta_r,0.37283176938305246,1,seed 84 pre-threshold evaluation,0.3728
 penalty_sweep,alpha=1,pre_threshold,value,T_AC,0.1396215738139445,1,seed 84 pre-threshold evaluation,0.1396
 penalty_sweep,alpha=1,pre_threshold,value,M_nd_percent,52.30180579719653,%,seed 84 pre-threshold evaluation,52.3018
-g_fit,optimized_parent,thresholded,value,eta_r,0.9782944123501698,1,thresholded FDTD evaluation,0.9783
-g_fit,optimized_parent,thresholded,value,T_AC,1.0466705703914714,1,thresholded FDTD evaluation,1.0467
-g_fit,G_reconstruction,thresholded,value,eta_r,0.9725514418068486,1,thresholded FDTD evaluation,0.9726
-g_fit,G_reconstruction,thresholded,value,T_AC,1.0430086031355714,1,thresholded FDTD evaluation,1.0430
+original_spectra,reflection,pre_threshold,median,minimum_sampled_R,0.48532513427071355,1,"100 starts, measured half-power band",0.4853
+original_spectra,reflection,pre_threshold,median,fraction_below_0p8,0.31426012475739085,1,"100 starts, measured half-power band",0.3143
+original_spectra,reflection,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, measured half-power band",1.0000
+original_spectra,autocorrelation_constrained,pre_threshold,median,minimum_sampled_R,0.5264545711394951,1,"100 starts, measured half-power band",0.5265
+original_spectra,autocorrelation_constrained,pre_threshold,median,fraction_below_0p8,0.32442656605103126,1,"100 starts, measured half-power band",0.3244
+original_spectra,autocorrelation_constrained,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, measured half-power band",1.0000
+long_grating,energy,thresholded,value,eta_r,0.9660004462656349,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.9660
+long_grating,energy,thresholded,value,T_AC,9.5518179939695,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",9.5518
+long_grating,energy,thresholded,value,minimum_sampled_R,0.6383201206381695,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.6383
+long_grating,energy,thresholded,value,fraction_below_0p8,0.011960007795201122,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.0120
+long_grating,energy,thresholded,value,fraction_below_0p95,0.12230427148780999,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.1223
+long_grating,penalty,thresholded,value,eta_r,0.9761247062024233,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.9761
+long_grating,penalty,thresholded,value,T_AC,1.059936559299597,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",1.0599
+long_grating,penalty,thresholded,value,minimum_sampled_R,0.9441798324305362,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.9442
+long_grating,penalty,thresholded,value,fraction_below_0p8,0.0,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.0000
+long_grating,penalty,thresholded,value,fraction_below_0p95,0.008979895611173868,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.0090
+long_grating,fit,thresholded,value,eta_r,0.9710797333353799,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.9711
+long_grating,fit,thresholded,value,T_AC,1.038956544394686,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",1.0390
+long_grating,fit,thresholded,value,minimum_sampled_R,0.8502167655980629,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.8502
+long_grating,fit,thresholded,value,fraction_below_0p8,0.0,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.0000
+long_grating,fit,thresholded,value,fraction_below_0p95,0.0965299820132002,1,"seed 84, 2.5 nm, 6400000 steps, measured half-power band",0.0965
+long_grating,fit,thresholded,value,AOne,11.178847924948725,rad/um,"seed 84, linear fit on 10 nm grid",11.18
+long_grating,fit,thresholded,value,ATwo,16.486595021067608,rad/um,"seed 84, linear fit on 10 nm grid",16.49
+long_grating,fit,thresholded,value,Duty,0.46938775510204084,1,"seed 84, linear fit on 10 nm grid",0.4694
+long_grating,fit,thresholded,value,Phase,3.163068384620192,rad,"seed 84, linear fit on 10 nm grid",3.1631
+comparison,constraint,pre_threshold,mean,eta_r,0.8001198138050704,1,"100 starts, 460 MMA updates, measured half-power band",0.8001
+comparison,constraint,pre_threshold,mean,T_AC,0.99999337502407,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,constraint,pre_threshold,mean,minimum_sampled_R,0.5227040615817536,1,"100 starts, 460 MMA updates, measured half-power band",0.5227
+comparison,constraint,pre_threshold,mean,fraction_below_0p8,0.3655361220254176,1,"100 starts, 460 MMA updates, measured half-power band",0.3655
+comparison,constraint,pre_threshold,mean,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,derivative,pre_threshold,mean,eta_r,0.7831609145016535,1,"100 starts, 460 MMA updates, measured half-power band",0.7832
+comparison,derivative,pre_threshold,mean,T_AC,1.0744895894980082,1,"100 starts, 460 MMA updates, measured half-power band",1.0745
+comparison,derivative,pre_threshold,mean,minimum_sampled_R,0.6533166110551673,1,"100 starts, 460 MMA updates, measured half-power band",0.6533
+comparison,derivative,pre_threshold,mean,fraction_below_0p8,0.4996205924831273,1,"100 starts, 460 MMA updates, measured half-power band",0.4996
+comparison,derivative,pre_threshold,mean,fraction_below_0p95,0.9984181003172158,1,"100 starts, 460 MMA updates, measured half-power band",0.9984
+comparison,energy,pre_threshold,mean,eta_r,0.8070426992832328,1,"100 starts, 460 MMA updates, measured half-power band",0.8070
+comparison,energy,pre_threshold,mean,T_AC,2.2355460904700677,1,"100 starts, 460 MMA updates, measured half-power band",2.2355
+comparison,energy,pre_threshold,mean,minimum_sampled_R,0.4730680720669108,1,"100 starts, 460 MMA updates, measured half-power band",0.4731
+comparison,energy,pre_threshold,mean,fraction_below_0p8,0.32773778657246977,1,"100 starts, 460 MMA updates, measured half-power band",0.3277
+comparison,energy,pre_threshold,mean,fraction_below_0p95,0.9859682679170296,1,"100 starts, 460 MMA updates, measured half-power band",0.9860
+comparison,asw,pre_threshold,mean,eta_r,0.8122152317025143,1,"100 starts, 460 MMA updates, measured half-power band",0.8122
+comparison,asw,pre_threshold,mean,T_AC,1.1773525061362056,1,"100 starts, 460 MMA updates, measured half-power band",1.1774
+comparison,asw,pre_threshold,mean,minimum_sampled_R,0.5735219532310842,1,"100 starts, 460 MMA updates, measured half-power band",0.5735
+comparison,asw,pre_threshold,mean,fraction_below_0p8,0.27923889546929914,1,"100 starts, 460 MMA updates, measured half-power band",0.2792
+comparison,asw,pre_threshold,mean,fraction_below_0p95,0.9985030654206462,1,"100 starts, 460 MMA updates, measured half-power band",0.9985
+comparison,penalty,pre_threshold,mean,eta_r,0.8089954941538935,1,"100 starts, 460 MMA updates, measured half-power band",0.8090
+comparison,penalty,pre_threshold,mean,T_AC,1.166504699349657,1,"100 starts, 460 MMA updates, measured half-power band",1.1665
+comparison,penalty,pre_threshold,mean,minimum_sampled_R,0.5325948572553796,1,"100 starts, 460 MMA updates, measured half-power band",0.5326
+comparison,penalty,pre_threshold,mean,fraction_below_0p8,0.3291421721809122,1,"100 starts, 460 MMA updates, measured half-power band",0.3291
+comparison,penalty,pre_threshold,mean,fraction_below_0p95,0.9982495683768904,1,"100 starts, 460 MMA updates, measured half-power band",0.9982
+comparison,constraint,pre_threshold,median,eta_r,0.8093253352522953,1,"100 starts, 460 MMA updates, measured half-power band",0.8093
+comparison,constraint,pre_threshold,median,T_AC,0.9999940437047081,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,constraint,pre_threshold,median,minimum_sampled_R,0.526454570968217,1,"100 starts, 460 MMA updates, measured half-power band",0.5265
+comparison,constraint,pre_threshold,median,fraction_below_0p8,0.3244264293005067,1,"100 starts, 460 MMA updates, measured half-power band",0.3244
+comparison,constraint,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,derivative,pre_threshold,median,eta_r,0.7884231335662497,1,"100 starts, 460 MMA updates, measured half-power band",0.7884
+comparison,derivative,pre_threshold,median,T_AC,1.0563858220055562,1,"100 starts, 460 MMA updates, measured half-power band",1.0564
+comparison,derivative,pre_threshold,median,minimum_sampled_R,0.6717839367188814,1,"100 starts, 460 MMA updates, measured half-power band",0.6718
+comparison,derivative,pre_threshold,median,fraction_below_0p8,0.45361870254791725,1,"100 starts, 460 MMA updates, measured half-power band",0.4536
+comparison,derivative,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,energy,pre_threshold,median,eta_r,0.809624979976042,1,"100 starts, 460 MMA updates, measured half-power band",0.8096
+comparison,energy,pre_threshold,median,T_AC,1.853682586427666,1,"100 starts, 460 MMA updates, measured half-power band",1.8537
+comparison,energy,pre_threshold,median,minimum_sampled_R,0.48532513427071355,1,"100 starts, 460 MMA updates, measured half-power band",0.4853
+comparison,energy,pre_threshold,median,fraction_below_0p8,0.31426012475739085,1,"100 starts, 460 MMA updates, measured half-power band",0.3143
+comparison,energy,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,asw,pre_threshold,median,eta_r,0.812626223742559,1,"100 starts, 460 MMA updates, measured half-power band",0.8126
+comparison,asw,pre_threshold,median,T_AC,1.1535797026886057,1,"100 starts, 460 MMA updates, measured half-power band",1.1536
+comparison,asw,pre_threshold,median,minimum_sampled_R,0.5937951099569749,1,"100 starts, 460 MMA updates, measured half-power band",0.5938
+comparison,asw,pre_threshold,median,fraction_below_0p8,0.2700553578626268,1,"100 starts, 460 MMA updates, measured half-power band",0.2701
+comparison,asw,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+comparison,penalty,pre_threshold,median,eta_r,0.8100858059109282,1,"100 starts, 460 MMA updates, measured half-power band",0.8101
+comparison,penalty,pre_threshold,median,T_AC,1.1661077492402492,1,"100 starts, 460 MMA updates, measured half-power band",1.1661
+comparison,penalty,pre_threshold,median,minimum_sampled_R,0.5647684765410758,1,"100 starts, 460 MMA updates, measured half-power band",0.5648
+comparison,penalty,pre_threshold,median,fraction_below_0p8,0.3382683967303796,1,"100 starts, 460 MMA updates, measured half-power band",0.3383
+comparison,penalty,pre_threshold,median,fraction_below_0p95,1.0,1,"100 starts, 460 MMA updates, measured half-power band",1.0000
+reflector_2d,energy,radii,value,eta_r,0.9851481744745841,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.9851
+reflector_2d,energy,radii,value,T_AC,28.919881312119706,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",28.9199
+reflector_2d,energy,radii,value,minimum_sampled_R,0.002176614033550933,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.0022
+reflector_2d,energy,radii,value,frequency_at_minimum,0.3448353992724924,f*a/c0,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.344835
+reflector_2d,penalty,radii,value,eta_r,0.9944457776650687,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.9944
+reflector_2d,penalty,radii,value,T_AC,1.019333511014022,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",1.0193
+reflector_2d,penalty,radii,value,minimum_sampled_R,0.9611916871272884,1,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.9612
+reflector_2d,penalty,radii,value,frequency_at_minimum,0.36281805463714056,f*a/c0,"seed 0, 48 cells per period, target interval 0.26 to 0.40",0.362818
+sensitivity,alpha=0,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,alpha=0,pre_threshold,mean,eta_r,0.8090461175682,1,"seeds 29, 92 and 95",0.8090
+sensitivity,alpha=0,pre_threshold,mean,T_AC,1.5320409811929687,1,"seeds 29, 92 and 95",1.5320
+sensitivity,alpha=0,thresholded,mean,eta_r,0.8090772417657881,1,"seeds 29, 92 and 95",0.8091
+sensitivity,alpha=0,thresholded,mean,T_AC,1.5245093159120895,1,"seeds 29, 92 and 95",1.5245
+sensitivity,alpha=0.001,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,alpha=0.001,pre_threshold,mean,eta_r,0.8119412893646771,1,"seeds 29, 92 and 95",0.8119
+sensitivity,alpha=0.001,pre_threshold,mean,T_AC,1.5139979929033034,1,"seeds 29, 92 and 95",1.5140
+sensitivity,alpha=0.001,thresholded,mean,eta_r,0.8119769097793537,1,"seeds 29, 92 and 95",0.8120
+sensitivity,alpha=0.001,thresholded,mean,T_AC,1.5138990406974056,1,"seeds 29, 92 and 95",1.5139
+sensitivity,alpha=0.01,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,alpha=0.01,pre_threshold,mean,eta_r,0.8112393628266078,1,"seeds 29, 92 and 95",0.8112
+sensitivity,alpha=0.01,pre_threshold,mean,T_AC,1.0964099575851012,1,"seeds 29, 92 and 95",1.0964
+sensitivity,alpha=0.01,thresholded,mean,eta_r,0.8112405790323133,1,"seeds 29, 92 and 95",0.8112
+sensitivity,alpha=0.01,thresholded,mean,T_AC,1.0940811184289732,1,"seeds 29, 92 and 95",1.0941
+sensitivity,alpha=0.05,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,alpha=0.05,pre_threshold,mean,eta_r,0.804041799135572,1,"seeds 29, 92 and 95",0.8040
+sensitivity,alpha=0.05,pre_threshold,mean,T_AC,0.7831998391827969,1,"seeds 29, 92 and 95",0.7832
+sensitivity,alpha=0.05,thresholded,mean,eta_r,0.8039585871278939,1,"seeds 29, 92 and 95",0.8040
+sensitivity,alpha=0.05,thresholded,mean,T_AC,0.7814994118902003,1,"seeds 29, 92 and 95",0.7815
+sensitivity,alpha=0.1,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,alpha=0.1,pre_threshold,mean,eta_r,0.7888807846570254,1,"seeds 29, 92 and 95",0.7889
+sensitivity,alpha=0.1,pre_threshold,mean,T_AC,0.5877856362674688,1,"seeds 29, 92 and 95",0.5878
+sensitivity,alpha=0.1,thresholded,mean,eta_r,0.7893416331778185,1,"seeds 29, 92 and 95",0.7893
+sensitivity,alpha=0.1,thresholded,mean,T_AC,0.5924813482403196,1,"seeds 29, 92 and 95",0.5925
+sensitivity,cutoff=0.005,pre_threshold,value,tau_min,10.203725671753995,fs,incident pulse,10.204
+sensitivity,cutoff=0.005,pre_threshold,mean,eta_r,0.8112385311845939,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.005,pre_threshold,mean,T_AC,1.0959666905395606,1,"seeds 29, 92 and 95",1.0960
+sensitivity,cutoff=0.005,thresholded,mean,eta_r,0.8112405790323133,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.005,thresholded,mean,T_AC,1.0937260852039752,1,"seeds 29, 92 and 95",1.0937
+sensitivity,cutoff=0.01,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,cutoff=0.01,pre_threshold,mean,eta_r,0.8112393628266078,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.01,pre_threshold,mean,T_AC,1.0964099575851012,1,"seeds 29, 92 and 95",1.0964
+sensitivity,cutoff=0.01,thresholded,mean,eta_r,0.8112405790323133,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.01,thresholded,mean,T_AC,1.0940811184289732,1,"seeds 29, 92 and 95",1.0941
+sensitivity,cutoff=0.02,pre_threshold,value,tau_min,10.076971315583139,fs,incident pulse,10.077
+sensitivity,cutoff=0.02,pre_threshold,mean,eta_r,0.81124026522175,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.02,pre_threshold,mean,T_AC,1.0969958035522842,1,"seeds 29, 92 and 95",1.0970
+sensitivity,cutoff=0.02,thresholded,mean,eta_r,0.8112405790323133,1,"seeds 29, 92 and 95",0.8112
+sensitivity,cutoff=0.02,thresholded,mean,T_AC,1.0945701309033486,1,"seeds 29, 92 and 95",1.0946
+sensitivity,bound=0.8,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,bound=0.8,pre_threshold,mean,eta_r,0.7935900531286423,1,"seeds 29, 92 and 95",0.7936
+sensitivity,bound=0.8,pre_threshold,mean,T_AC,0.7991777293127905,1,"seeds 29, 92 and 95",0.7992
+sensitivity,bound=0.8,thresholded,mean,eta_r,0.793891966192275,1,"seeds 29, 92 and 95",0.7939
+sensitivity,bound=0.8,thresholded,mean,T_AC,0.8038585146332368,1,"seeds 29, 92 and 95",0.8039
+sensitivity,bound=1,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,bound=1,pre_threshold,mean,eta_r,0.8060606999820724,1,"seeds 29, 92 and 95",0.8061
+sensitivity,bound=1,pre_threshold,mean,T_AC,0.99999004559595,1,"seeds 29, 92 and 95",1.0000
+sensitivity,bound=1,thresholded,mean,eta_r,0.8060864491567085,1,"seeds 29, 92 and 95",0.8061
+sensitivity,bound=1,thresholded,mean,T_AC,1.0007183685247958,1,"seeds 29, 92 and 95",1.0007
+sensitivity,bound=1.2,pre_threshold,value,tau_min,10.140348493668567,fs,incident pulse,10.140
+sensitivity,bound=1.2,pre_threshold,mean,eta_r,0.8092705179624443,1,"seeds 29, 92 and 95",0.8093
+sensitivity,bound=1.2,pre_threshold,mean,T_AC,1.1690694262651347,1,"seeds 29, 92 and 95",1.1691
+sensitivity,bound=1.2,thresholded,mean,eta_r,0.8093286385721162,1,"seeds 29, 92 and 95",0.8093
+sensitivity,bound=1.2,thresholded,mean,T_AC,1.1690212823670667,1,"seeds 29, 92 and 95",1.1690
+discretization,"dx=10nm,T=6.338ps",thresholded,value,minimum_sampled_R,0.6393302144217685,1,"long grating, seed 84, max eta_r, nominal band",0.6393302
+discretization,"dx=10nm,T=12.675ps",thresholded,value,minimum_sampled_R,0.6393371507896102,1,"long grating, seed 84, max eta_r, nominal band",0.6393372
+discretization,"dx=10nm,T=25.351ps",thresholded,value,minimum_sampled_R,0.6393371508032308,1,"long grating, seed 84, max eta_r, nominal band",0.6393372
+discretization,"dx=10nm,T=50.702ps",thresholded,value,minimum_sampled_R,0.6393371508032336,1,"long grating, seed 84, max eta_r, nominal band",0.6393372
+discretization,"dx=5nm,T=50.702ps",thresholded,value,minimum_sampled_R,0.6386030181244726,1,"long grating, seed 84, max eta_r, nominal band",0.6386030
+discretization,"dx=2.5nm,T=50.702ps",thresholded,value,minimum_sampled_R,0.6383201206381695,1,"long grating, seed 84, max eta_r, nominal band",0.6383201
+timing,energy_no_ac,optimization,mean,wall_time,119.92517842269953,s,"ten matched starts, 460 MMA updates",119.9
+timing,penalty,optimization,mean,wall_time,124.13971353060042,s,"ten matched starts, 460 MMA updates",124.1
+timing,constraint,optimization,mean,wall_time,184.1849521551996,s,"ten matched starts, 460 MMA updates",184.2
+gradient,seed84,thresholded,relative_L2_error,eta_r,3.3107454445438013e-05,1,"360 components, one-sided differences, absolute step 0.001",3.31e-05
+gradient,seed84,thresholded,relative_L2_error,T_AC,0.0001279757293133363,1,"360 components, one-sided differences, absolute step 0.001",1.28e-04

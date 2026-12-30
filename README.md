@@ -1,4 +1,4 @@
-# 🌊 Grating-TimeOpt
+# 🪞 Grating-mirror-TimeOpt
 
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
@@ -79,9 +79,10 @@ uv sync --frozen
 ## 📊 Reproducibility
 
 Commands for reproducing and checking the results are provided in
-[`REPRODUCING.md`](REPRODUCING.md). The scalar results for the original
-grating examples are provided in [`supplement/paper_metrics.md`](supplement/paper_metrics.md)
-and the accompanying CSV files.
+[`REPRODUCING.md`](REPRODUCING.md). The scalar results are provided as
+[PDF](supplement/paper_metrics.pdf) and [Markdown](supplement/paper_metrics.md)
+tables, together with the [summary](supplement/paper_metrics.csv) and
+[results of the individual runs](supplement/run_metrics.csv) in CSV format.
 
 The canonical simulation and optimization results can be downloaded from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738).

@@ -5,8 +5,8 @@
 Clone the repository and install the locked runtime dependencies.
 
 ```bash
-git clone https://github.com/JoGed/ac-inverse-design.git
-cd ac-inverse-design
+git clone https://github.com/JoGed/Grating-mirror-TimeOpt.git
+cd Grating-mirror-TimeOpt
 uv sync --frozen --python 3.14.5
 ```
 
@@ -22,7 +22,7 @@ information, and the Git commit.
 
 ## Simulation and optimization data
 
-Download `ac-inverse-design-data-v2.zip` from
+Download `Grating-mirror-TimeOpt-data-v2.zip` from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738) and extract
 it into a separate directory. Set `DATA` to the path of this directory.
 
@@ -42,7 +42,8 @@ uv run --no-sync python reproduce.py --data-dir "$DATA" --output-dir ../output/p
 cd ..
 ```
 
-The tables are written to `output/paper/`. See
+The tables are written to `output/paper/`. The files in `output/paper/metrics/`
+correspond to the [metric tables](supplement/paper_metrics.pdf). See
 [`analysis/README.md`](analysis/README.md) for the individual files.
 The 2D example is evaluated from the saved fields and spectra. The FDTD
 solver in this repo is for the 1D gratings.
@@ -88,28 +89,9 @@ uv run --no-sync python scripts/run_optimization.py \
   --output-dir output/penalty_sweep_seed84/alpha_0p01
 ```
 
-## G fit, reconstruction, and rerun (original seed-14 example)
-
-For the long grating in Fig. 6, see [the seed-84 example](#long-grating-and-reconstruction-fig-6) below.
-
-```bash
-uv run --no-sync python scripts/run_optimization.py --config configs/g_fit_seed14.yaml
-
-uv run --no-sync python scripts/evaluate_design.py reconstruct output/g_fit_seed14 \
-  --target-dx-nm 5 \
-  --output-dir output/g_fit_seed14_rerun \
-  --reconstructed-output-dir output/g_fit_seed14_reconstructed
-```
-
-The second command reruns the thresholded parent, extracts geometric local
-periods, fits the paper's linear `G(x)` model, reconstructs its binary grating,
-runs that reconstruction, and saves a direct comparison. To rerun a density
-without reconstruction, use the following command.
-
-```bash
-uv run --no-sync python scripts/evaluate_design.py rerun output/g_fit_seed14 \
-  --target-dx-nm 5 --output-dir output/g_fit_seed14_forward
-```
+Fig. 5 uses the designs before binarization. The saved data also contain
+the binarized designs. To evaluate these as well, set `evaluate_thresholded`
+to `true` in the penalty-sweep configuration.
 
 ## AC penalty, reflectance-derivative penalty and adaptive spectral weighting
 
@@ -224,18 +206,16 @@ study repeat the `energy` rerun at 10 nm with 200,000, 400,000, 800,000 and
 1,600,000 time steps and at 5 nm with 3,200,000 steps. Assign a separate
 output directory to each run.
 
-## Generate and verify the original scalar supplement
+## Checking the two ensembles and the penalty sweep
 
-After completing the original ensembles, penalty sweep and seed-14 example,
-the scalar supplement can be generated with
+To check the results in Figs. 4 and 5 against the tables in
+[`supplement/`](supplement/), run
 
 ```bash
-uv run --no-sync python scripts/metric_summary.py supplement --output-dir output/summary
+uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/original/output/publication"
 ```
 
-This writes `run_metrics.csv`, `paper_metrics.csv` and `paper_metrics.md`
-to `output/summary/`. To compare a fresh rerun with the checked supplement,
-run
+For a fresh optimization, use the results in `output/` instead.
 
 ```bash
 uv run --no-sync python scripts/metric_summary.py supplement --check-reproduction
@@ -250,14 +230,7 @@ At every penalty weight, `M_nd_percent` is a pointwise functional of density and
 therefore reflects small density differences more directly than the integrated
 `eta_r` and `T_AC` responses.
 
-Both commands read the run trees under `--root`, which defaults to `output`.
-To verify the downloaded results against the checked supplement, run
-
-```bash
-uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/original/output/publication"
-```
-
-The strict comparison includes the cycle-sensitive penalty endpoints.
+The check of the downloaded data includes the cycle-sensitive penalty endpoints.
 The original runs recorded a modified working tree. The uncommitted changes
 are unknown. The archived results can still be checked directly.
 

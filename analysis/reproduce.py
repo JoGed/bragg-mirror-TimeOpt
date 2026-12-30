@@ -9,7 +9,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-DATA_GROUPS = {"original-analysis", "original-values", "comparison", "evidence", "fig6-values"}
+DATA_GROUPS = {
+    "original-analysis",
+    "original-values",
+    "comparison",
+    "evidence",
+    "fig6-values",
+    "metrics",
+}
 
 
 def commands(root):
@@ -111,6 +118,8 @@ def commands(root):
         ],
     )
 
+    yield "metrics", "paper_metrics", ["--data-dir", root]
+
 
 if __name__ == "__main__":
     if not __debug__:
@@ -140,6 +149,8 @@ if __name__ == "__main__":
     selected = (
         set(a.only) if a.only else ({name for name, _, _ in groups} if a.plots else DATA_GROUPS)
     )
+    if "metrics" in selected:
+        selected.update({"comparison", "fig6-values", "evidence"})
     for name, script, args in groups:
         if name not in selected:
             continue
