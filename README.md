@@ -102,7 +102,7 @@ tables, together with the [summary](supplement/paper_metrics.csv) and
 [results of the individual runs](supplement/run_metrics.csv) in CSV format.
 
 The canonical simulation and optimization results can be downloaded from
-[Zenodo](https://doi.org/10.5281/zenodo.21808738).
+[Zenodo](https://doi.org/10.5281/zenodo.25797586).
 
 <a id="citation"></a>
 

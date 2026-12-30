@@ -1,6 +1,6 @@
 # Evaluating the saved results
 
-Download [bragg-mirror-TimeOpt-data.zip](https://doi.org/10.5281/zenodo.21808738)
+Download [bragg-mirror-TimeOpt-data.zip](https://doi.org/10.5281/zenodo.25797586)
 and extract it into a separate directory. In `analysis/`, run the following commands with [uv](https://docs.astral.sh/uv/).
 
 ```bash

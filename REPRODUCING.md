@@ -6,7 +6,7 @@ To evaluate the saved 1D and 2D results, follow the [analysis instructions](anal
 
 [Download or clone the code](README.md#installation) and install `uv`.
 Run the commands below from the project folder (Linux or WSL). Set `DATA`
-to the extracted [Zenodo](https://doi.org/10.5281/zenodo.21808738) folder containing `SHA256SUMS`.
+to the extracted [Zenodo](https://doi.org/10.5281/zenodo.25797586) folder containing `SHA256SUMS`.
 
 ```bash
 export DATA=/absolute/path/to/extracted-data
