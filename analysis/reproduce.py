@@ -20,13 +20,12 @@ DATA_GROUPS = {
 
 
 def commands(root):
-    res = root / "results"
     yield (
         "original-analysis",
         "analyze_publication",
         [
             "--data-root",
-            root / "original/output/publication",
+            root / "bragg-gratings/short",
             "--table-rows",
             HERE / "original-table-rows.tex",
         ],
@@ -34,17 +33,21 @@ def commands(root):
     yield "original-values", "original_figures", ["--data-dir", root, "--verify-only"]
     yield "comparison", "verify_results", ["--data-dir", root]
     yield "fig2-5", "original_figures", ["--data-dir", root]
-    yield "fig7", "render_article_asw_scan", ["--input-dir", res / "article-asw-pulse-2026-11-22"]
+    yield (
+        "fig7",
+        "render_article_asw_scan",
+        ["--input-dir", root / "bragg-gratings/comparison/pulse"],
+    )
     yield (
         "response-gradient",
         "render_r1_gradient_response",
-        ["--components-dir", res / "author-response/assets/r1-4/all-components/seed-84"],
+        ["--components-dir", root / "bragg-gratings/validation/gradient/seed-84"],
     )
     yield "evidence", "evidence", ["--data-dir", root]
-    cohort = res / "asw100-integration/report"
-    long = res / "overnight/long-filtered"
+    cohort = root / "bragg-gratings/comparison/summary/report"
+    long = root / "bragg-gratings/long/optimization"
     jobs = long / "jobs/long"
-    fit = res / "overnight/long-fit-retry/penalty"
+    fit = root / "bragg-gratings/long/reconstruction/penalty"
     yield (
         "fig6",
         "render_long_fig6",
@@ -66,7 +69,11 @@ def commands(root):
             "--article-penalty-style",
         ],
     )
-    yield "fig6-values", "prepare_article_long_grating", ["--long-dir", long, "--fit-dir", fit]
+    yield (
+        "fig6-values",
+        "prepare_article_long_grating",
+        ["--data-dir", root, "--long-dir", long, "--fit-dir", fit],
+    )
     yield (
         "fig9",
         "render_article_methods_appendix",
@@ -76,7 +83,7 @@ def commands(root):
             "--dataset-root",
             root,
             "--layout-geometry",
-            root / "index/original-layout.json",
+            root / "index/panel-layout.json",
         ],
     )
     yield "fig8", "render_methods_overview", []
@@ -85,11 +92,11 @@ def commands(root):
         "render_article_2d",
         [
             "--comparison",
-            res / "compact-revision/2d",
+            root / "photonic-crystal/spectra",
             "--fields-dir",
-            res / "article-figure-refresh-2026-11-22/energy-dip-fields",
+            root / "photonic-crystal/fields/energy-dip-fields",
             "--style",
-            root / "revision/plot-style.json",
+            root / "index/plot-style.json",
             "--dataset-root",
             root,
         ],
@@ -114,7 +121,7 @@ def commands(root):
             "--long-dir",
             long,
             "--long-assets-dir",
-            res / "filtered-long-integration/long-assets",
+            root / "bragg-gratings/long/metrics/long-assets",
         ],
     )
 

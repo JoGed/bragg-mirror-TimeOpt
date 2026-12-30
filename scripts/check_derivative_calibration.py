@@ -23,7 +23,7 @@ def eta_r(result):
 def check(root):
     rows = read(root / "index/short-runs.json")
     controls = {r["seed"]: r for r in rows if r["arm"] == "energy" and r["seed"] in SEEDS}
-    calibration = root / "results/overnight/fwhm-mma/jobs/calibration"
+    calibration = root / "bragg-gratings/comparison/derivative-penalty/jobs/calibration"
     norm = read(calibration / "normalization/attempt-0001/normalization.json")
     saved = read(calibration / "select/attempt-0001/selection.json")
     starts = {s["seed"]: s for s in norm["starts"]}

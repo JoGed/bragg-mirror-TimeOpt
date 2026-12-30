@@ -685,10 +685,6 @@ def dossier(output, result):
     lines.append(
         r"\noindent Minimum reflectance is sampled, not a guaranteed continuous-band minimum. Bandwidth fractions use linear interpolation between saved bins and exactly clipped band edges. Neither interpolation nor bootstrap resolves missing narrow resonances or certifies time/grid convergence. Full pre-threshold and thresholded results, both band definitions, threshold curves, paired confidence intervals, and input hashes are retained in the analysis CSV/JSON outputs.\par"
     )
-    if not result["long_energy_only_optimization_candidates"]:
-        lines.append(
-            r"\noindent Archive inventory: a matched energy-only optimization for the long-grating example was not found; periodic/chirped reference evaluations are not that control.\par"
-        )
     (output / "dossier-results.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -698,7 +694,7 @@ def main():
         "--data-root",
         type=Path,
         required=True,
-        help="Extracted output/publication directory (read only)",
+        help="Extracted bragg-gratings/short directory (read only)",
     )
     parser.add_argument(
         "--output-dir", type=Path, required=True, help="Generated files, outside the input tree"

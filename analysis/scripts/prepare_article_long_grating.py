@@ -21,6 +21,7 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--fit-dir", type=Path, required=True)
     parser.add_argument(
         "--figure-dir", type=Path, help="Optional separately rendered article figure"
@@ -51,8 +52,8 @@ def main():
         assert inputs[str(path)] == receipt["files"][str(path.relative_to(args.long_dir))]
         return path
 
-    dataset = args.long_dir.parents[2]
-    figure_dir = args.figure_dir or dataset / "results/filtered-long-integration/fig6"
+    dataset = args.data_dir.resolve()
+    figure_dir = args.figure_dir or dataset / "bragg-gratings/long/metrics/fig6"
     fit = read_json(figure_dir / "fit-summary.json")
     completed = read_json(args.fit_dir / "completed-metrics.json")
     assert not fit["simulation_performed"]
@@ -322,9 +323,7 @@ def main():
         "figure_sha256": inputs.get(str(source_figure)),
         "commands": {key: str(value) for key, value in vars(args).items()},
     }
-    expected = read_json(dataset / "results/filtered-long-integration/long-grating-values.json")[
-        "values"
-    ]
+    expected = read_json(dataset / "bragg-gratings/long/metrics/long-grating-values.json")["values"]
     if expected.keys() != values.keys():
         raise ValueError("Unexpected long-grating quantities")
     for key in expected:

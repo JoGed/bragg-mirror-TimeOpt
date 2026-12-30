@@ -78,13 +78,17 @@ git clone https://github.com/JoGed/bragg-mirror-TimeOpt.git
 cd bragg-mirror-TimeOpt
 ```
 
-To install the 1D solver and its dependencies, first install
-[`uv`](https://docs.astral.sh/uv/getting-started/installation/).
-Then run the following command in the project folder (Linux or WSL).
+After installing [`uv`](https://docs.astral.sh/uv/getting-started/installation/),
+run the following command in the project folder to set up the Python
+environment and install the dependencies.
 
 ```bash
 uv sync --frozen
 ```
+
+We tested these steps on Ubuntu under the Windows Subsystem for Linux (WSL).
+On Windows, run the commands in WSL because the code uses Python’s Unix-only
+[`resource` module](https://docs.python.org/3/library/resource.html) to record memory usage.
 
 To evaluate the saved results without running the solver, follow the
 [analysis instructions](analysis/README.md).
@@ -113,5 +117,6 @@ The canonical simulation and optimization results can be downloaded from
 
 ## ⚖️ License
 
-The code is distributed under the **GNU General Public License v3.0 only**, the
-same license declared by the required `mmapy` optimizer. See [`LICENSE`](LICENSE).
+The code is distributed under the **GNU General Public License v3.0 only**
+([LICENSE](LICENSE)). The data on Zenodo are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -58,7 +58,7 @@ def main():
         }
     )
     apply_paper_style()
-    campaign = (args.long_dir or root / "results/overnight/long-filtered").resolve()
+    campaign = (args.long_dir or root / "bragg-gratings/long/optimization").resolve()
     long_root = (args.long_assets_dir or campaign / "revision-assets").resolve()
     manifest = json.loads(track(long_root / "manifest.json").read_text())
     assert manifest["all_final_validation_checks_pass"]

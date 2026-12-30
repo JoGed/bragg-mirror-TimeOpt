@@ -29,7 +29,6 @@ TITLES = (
 )
 SAMPLE = 84
 CUTOFF_SAMPLES = 160  # Original 1% reference-envelope cutoff, independent of the MMA stages.
-STARTS = {"setup-historical-seed42.pdf": 42, "setup-matched-seed84.pdf": SAMPLE}
 
 
 @dataclass
@@ -139,7 +138,7 @@ def load_design(path, ref, seed, alpha=None):
 def read_inputs(root):
     ref = Reference(root / COHORTS[0] / "seed_84")
     report = {
-        "figure_3_seed": STARTS,
+        "figure_3_seed": SAMPLE,
         "native_plot_markers_THz": ref.markers,
         "tau_min_fs": ref.dt * CUTOFF_SAMPLES,
         "cohorts": {},
@@ -582,14 +581,14 @@ def pareto(out, ref, sweep):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--data-dir", type=Path, help="Root of the extracted revised dataset")
+    source.add_argument("--data-dir", type=Path, help="Root of the extracted dataset")
     source.add_argument("--publication-root", type=Path, help="Original output/publication folder")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument(
         "--verify-only", action="store_true", help="Write only the numerical report"
     )
     args = parser.parse_args()
-    root = args.publication_root or args.data_dir / "original/output/publication"
+    root = args.publication_root or args.data_dir / "bragg-gratings/short"
     out = args.output_dir.resolve()
     if out.is_relative_to((args.data_dir or root).resolve()):
         parser.error("Choose an output directory outside the dataset")
@@ -599,8 +598,7 @@ def main():
         style = apply_paper_style()
         report["text_font"] = style["text_font"]
         gaussian(out)
-        for name, seed in STARTS.items():
-            setup(out / name, seed)
+        setup(out / f"setup-matched-seed{SAMPLE}.pdf", SAMPLE)
         example(out, ref, pairs)
         distributions(out, ref, pairs)
         pareto(out, ref, sweep)

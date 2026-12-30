@@ -120,12 +120,12 @@ def test_reconstruction_grid_choice(tmp_path, monkeypatch):
 
 @pytest.mark.skipif("GRATING_DATA" not in os.environ, reason="Set GRATING_DATA to the extracted dataset for Fig. 6")
 def test_figure6_saved_binary_geometry(tmp_path, monkeypatch):
-    base = Path(os.environ["GRATING_DATA"]) / "results/overnight"
-    source = base / "long-filtered/jobs/long/penalty/optimization/attempt-0001/run/result"
+    base = Path(os.environ["GRATING_DATA"]) / "bragg-gratings/long"
+    source = base / "optimization/jobs/long/penalty/optimization/attempt-0001/run/result"
     evaluated, fit = _replay_source_grid_fit(source, tmp_path, monkeypatch)
     assert fit["phase_offset_rad"] == pytest.approx(3.163068384620192, abs=1e-12, rel=0)
     assert fit["phase_search_samples"] == 2048
     for actual, name in zip(evaluated, ["parent-fine", "fit-fine"], strict=True):
-        expected = load_thresholded_density(base / "long-fit-retry/penalty" / name / "result")[1]
+        expected = load_thresholded_density(base / "reconstruction/penalty" / name / "result")[1]
         assert expected.shape == (6880,)
         np.testing.assert_array_equal(actual, expected)

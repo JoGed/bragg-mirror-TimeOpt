@@ -17,7 +17,7 @@ def check(root):
     rows = [r for r in read(root / "index/short-runs.json") if r["arm"] == "park"]
     if len(rows) != 100 or {r["seed"] for r in rows} != set(range(100)):
         raise ValueError("Expected all 100 ASW starts")
-    limits = root / "results/r1-2-target-band-audit-2026-11-22/verification.json"
+    limits = root / "bragg-gratings/validation/band/verification.json"
     band = read(limits)["short_target_band_hz"]
     middle = sum(band) / 2
     refreshes = 0

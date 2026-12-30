@@ -188,8 +188,7 @@ def write_runs(data: Path, output: Path) -> int:
                 dx_nm=grid["dx"] * 1e9,
             )
 
-    original = data / "original/output/publication"
-    results = data / "results"
+    original = data / "bragg-gratings/short"
     for case in ("reflection", "autocorrelation_constrained"):
         for seed in range(100):
             one_d("ensemble", case, original / f"statistics_{case}/seed_{seed}", seed)
@@ -224,15 +223,15 @@ def write_runs(data: Path, output: Path) -> int:
         for value in values:
             for seed in (29, 92, 95):
                 name = f"{family}_{value}_seed_{seed}"
-                run = results / "campaign-1d/sensitivity" / name / "result"
+                run = data / "bragg-gratings/validation/parameters/sensitivity" / name / "result"
                 one_d("sensitivity", family, run, seed, run_id=name)
 
     # Fig. 6 uses fine re-evaluations. Retain the distinct optimization-grid observations too.
-    band = read(results / "filtered-long-integration/long-grating-values.json")[
+    band = read(data / "bragg-gratings/long/metrics/long-grating-values.json")[
         "plotted_half_power_markers_hz"
     ]
     for arm in ("energy", "penalty", "constraint"):
-        base = results / "overnight/long-filtered/jobs/long" / arm
+        base = data / "bragg-gratings/long/optimization/jobs/long" / arm
         one_d(
             "long_optimization", arm, base / "optimization/attempt-0001/run/result", 84, run_id=arm
         )
@@ -260,13 +259,13 @@ def write_runs(data: Path, output: Path) -> int:
     one_d(
         "long_refined",
         "fit",
-        results / "overnight/long-fit-retry/penalty/fit-fine/result",
+        data / "bragg-gratings/long/reconstruction/penalty/fit-fine/result",
         84,
         run_id="fit",
     )
 
     # Radius designs have no density threshold. The two fixed references have no seed.
-    directory = results / "compact-revision/2d/data"
+    directory = data / "photonic-crystal/spectra/data"
     cases = [(name, name, None) for name in ("initial", "ordered")]
     cases.extend(
         (f"seed{seed}_{arm}", "penalty" if arm == "ac" else arm, seed)

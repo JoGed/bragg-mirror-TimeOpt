@@ -578,7 +578,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--root",
         type=Path,
         default=Path("output"),
-        help="Run tree, e.g. <dataset>/original/output/publication. Defaults to output.",
+        help="Run tree, e.g. <dataset>/bragg-gratings/short. Defaults to output.",
     )
     supplement.add_argument("--reflection-dir", type=Path, default=None)
     supplement.add_argument("--constrained-dir", type=Path, default=None)

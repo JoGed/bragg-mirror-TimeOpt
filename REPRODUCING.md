@@ -176,7 +176,7 @@ by 400 iterations without filtering. These runs require considerably
 more memory and time than the short-grating examples.
 
 ```bash
-LONG="$DATA/results/overnight/long-filtered/jobs/long"
+LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
 for method in energy penalty; do
   uv run --no-sync python scripts/run_revision_mma.py --method "$method" \
     --config examples/tap-long.yaml \
@@ -190,7 +190,7 @@ For a fresh optimization, set `ENERGY` and `PENALTY` to
 `output/long-energy/result` and `output/long-penalty/result`, respectively.
 
 ```bash
-LONG="$DATA/results/overnight/long-filtered/jobs/long"
+LONG="$DATA/bragg-gratings/long/optimization/jobs/long"
 ENERGY="$LONG/energy/optimization/attempt-0001/run/result"
 PENALTY="$LONG/penalty/optimization/attempt-0001/run/result"
 uv run --no-sync python scripts/evaluate_design.py rerun "$ENERGY" \
@@ -220,7 +220,7 @@ To check the results in Figs. 4 and 5 against the tables in
 [`supplement/`](supplement/), run
 
 ```bash
-uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/original/output/publication"
+uv run --no-sync python scripts/metric_summary.py supplement --check --root "$DATA/bragg-gratings/short"
 ```
 
 For a fresh optimization, use the results in `output/` instead.
@@ -266,8 +266,8 @@ first 50 iterations and evaluating the broadband response at iteration 51.
 
 ```bash
 uv run --no-sync python scripts/prepare_article_asw_scan.py \
-  --run-dir "$DATA/results/overnight/asw-single100/jobs/asw/seed-084/attempt-0001/run" \
-  --reference "$DATA/results/article-asw-pulse-2026-11-22/scan-and-pulse.npz" \
+  --run-dir "$DATA/bragg-gratings/comparison/adaptive-weighting/jobs/asw/seed-084/attempt-0001/run" \
+  --reference "$DATA/bragg-gratings/comparison/pulse/scan-and-pulse.npz" \
   --output-dir output/scan-084
 ```
 
@@ -278,8 +278,8 @@ towards the interior of the interval $[0,1]$.
 
 ```bash
 uv run --no-sync python scripts/check_grating_gradient_components.py \
-  --input-dir "$DATA/original/output/publication/statistics_autocorrelation_constrained/seed_84" \
-  --reference "$DATA/results/author-response/assets/r1-4/all-components/seed-84/components.csv" \
+  --input-dir "$DATA/bragg-gratings/short/statistics_autocorrelation_constrained/seed_84" \
+  --reference "$DATA/bragg-gratings/validation/gradient/seed-84/components.csv" \
   --output-dir output/gradient-084
 ```
 

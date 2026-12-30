@@ -6,8 +6,8 @@ The analysis uses its own Python environment.
 
 Download `bragg-mirror-TimeOpt-data-v2.zip` from
 [Zenodo](https://doi.org/10.5281/zenodo.21808738).
-The ZIP file has a size of 14,406,362,400 bytes and the SHA-256 checksum
-`1ec010ce0583aa2e52b624e141db77da4ff5134a4ce438b29e3fa14a175c9118`.
+The ZIP file has a size of 14,406,710,070 bytes and the SHA-256 checksum
+`ebe19a1bf40ec69c14586a23d5dbd203cce28e46959582e9b14110c8fa0e7bfc`.
 
 Extract the data into a separate folder. Open a terminal in the
 `analysis` folder of the code and set `DATA` to the extracted folder
@@ -42,15 +42,16 @@ The scalar results and the values calculated from the reflectance spectra
 for the two 100-seed ensembles in Fig. 4 are written to
 `original-analysis/scalars.csv` and `original-analysis/spectral_metrics.csv`.
 `original-values/original-values.json` includes the ten penalty weights
-used in Fig. 5. The initial density in the original setup illustration
-is consistent with seed 42. The examples in Figs. 4(a) and 5 use seed 84.
+used in Fig. 5. Figs. 3, 4(a) and 5 use the same filtered initial density
+(seed 84). With `--plots`, the script writes the illustration in Fig. 3 to
+`fig2-5/setup-matched-seed84.pdf`.
 
 The parameters of the fitted grating in Fig. 6 and the results for the
 optimized and reconstructed gratings are written to
 `fig6-values/long-grating-values.json`. The fitted binary grating is
 checked against the saved design on the refined mesh. The corresponding
 comparison of the two runs is provided in
-`results/filtered-long-integration/reuse-verification.json` in the dataset.
+`bragg-gratings/long/metrics/reuse-verification.json` in the dataset.
 
 The results for the five formulations are written to `comparison/`.
 `endpoints.csv` contains the results of the individual runs,
